@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load rtd %}
+{% block title %}{% t 'privacy' %} — Ryan The Dev{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="wrap"><p class="kicker">{% t 'privacy' %}</p><h1 class="h1">{% t 'privacy' %}</h1></div>
+</section>
+<section class="section section--tight">
+  <div class="wrap prose prose--narrow">
+  {% if lang == 'fr' %}
+    <p>Ce site est géré par Ryan Monzi Kalonga (Ryan The Dev), en Zambie.</p>
+    <h2>Ce que je collecte</h2>
+    <p>Quand vous utilisez le formulaire de contact, de réservation d'appel ou de témoignage, j'enregistre les informations que vous saisissez : nom, e-mail, téléphone et votre message.</p>
+    <h2>Pourquoi</h2>
+    <p>Uniquement pour vous répondre, préparer un devis ou, pour les témoignages, les afficher sur ce site après votre accord. Je ne vends ni ne partage vos données.</p>
+    <h2>Statistiques</h2>
+    <p>Le site compte le nombre de visites par jour. Aucun service de suivi externe, aucun cookie publicitaire. Un cookie de session et un cookie de langue sont utilisés pour faire fonctionner le site.</p>
+    <h2>Vos droits</h2>
+    <p>Vous pouvez demander à consulter ou supprimer vos données à tout moment en m'écrivant à <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+  {% else %}
+    <p>This site is run by Ryan Monzi Kalonga (Ryan The Dev), based in Zambia.</p>
+    <h2>What I collect</h2>
+    <p>When you use the contact, call-booking or testimonial forms, I store what you type: your name, email, phone number and message.</p>
+    <h2>Why</h2>
+    <p>Only to reply to you, prepare a quote or, for testimonials, show them on this site with your agreement. I never sell or share your data.</p>
+    <h2>Statistics</h2>
+    <p>The site counts how many people visit each day. No outside tracking service and no advertising cookies. A session cookie and a language cookie keep the site working.</p>
+    <h2>Your rights</h2>
+    <p>You can ask to see or delete your data at any time by writing to <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+  {% endif %}
+  </div>
+</section>
+{% endblock %}

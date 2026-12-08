@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+*.pyc
+db.sqlite3
+media/
+staticfiles/
+.env
+.local-admin.txt
+.claude/
+# original source photos (optimized copies live in static/)
+/*.jpg
+/*.jpeg
+/*.png

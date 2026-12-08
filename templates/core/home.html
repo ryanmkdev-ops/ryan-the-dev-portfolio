@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% load static rtd %}
+{% block title %}Ryan The Dev — {% if lang == 'fr' %}Développeur full-stack en Zambie & RDC{% else %}Full-stack developer in Zambia & DRC{% endif %}{% endblock %}
+{% block head %}<link rel="preload" as="image" href="{% static 'img/setup-exploded-sm.webp' %}">{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="hero__rope" aria-hidden="true">
+    <div class="swing" data-swing>
+      <span class="swing__line"></span>
+      <span class="swing__tile">R</span>
+    </div>
+  </div>
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <p class="kicker"><span class="kicker__dot"></span>{% t 'hero_kicker' %}</p>
+      <h1 class="hero__title split">{% tr site 'hero_title' %}</h1>
+      <p class="hero__sub">{% if site.hero_sub_en %}{% tr site 'hero_sub' %}{% else %}{% t 'hero_sub' %}{% endif %}</p>
+      <div class="hero__ctas">
+        <a href="{% url 'contact' %}" class="btn btn--primary">{% t 'cta_quote' %} <span aria-hidden="true">→</span></a>
+        <a href="{% url 'projects' %}" class="btn btn--ghost">{% t 'cta_work' %}</a>
+      </div>
+    </div>
+    <div class="hero__visual">
+      <div class="hero__panel" aria-hidden="true">
+        <span class="hero__code">&lt;/&gt;</span>
+        <span class="hero__ring"></span>
+      </div>
+      {% if site.portrait %}
+        <img class="hero__portrait" src="{{ site.portrait.url }}" alt="Ryan Monzi Kalonga" width="825" height="1100" fetchpriority="high">
+      {% endif %}
+      <div class="hero__badge">
+        <strong>Ryan Monzi Kalonga</strong>
+        <span>Full-Stack Developer</span>
+      </div>
+    </div>
+  </div>
+  <a href="#assemble" class="hero__scroll"><span>{% t 'scroll' %}</span><i></i></a>
+</section>
+
+<section class="assemble" id="assemble" data-assemble>
+  <div class="assemble__sticky">
+    <picture class="assemble__img assemble__img--exploded">
+      <source media="(min-width: 900px)" srcset="{% static 'img/setup-exploded.webp' %}">
+      <img src="{% static 'img/setup-exploded-sm.webp' %}" alt="" width="1800" height="1005">
+    </picture>
+    <picture class="assemble__img assemble__img--built">
+      <source media="(min-width: 900px)" srcset="{% static 'img/setup-assembled.webp' %}">
+      <img src="{% static 'img/setup-assembled-sm.webp' %}" alt="" width="1800" height="1005" loading="lazy">
+    </picture>
+    <div class="assemble__shade"></div>
+    <div class="wrap assemble__copy">
+      <p class="kicker kicker--light">{% t 'build_kicker' %}</p>
+      <div class="assemble__lines">
+        <p class="assemble__line is-active">{% t 'build_1' %}</p>
+        <p class="assemble__line">{% t 'build_2' %}</p>
+        <p class="assemble__line">{% t 'build_3' %}</p>
+      </div>
+      <div class="assemble__progress"><span></span></div>
+    </div>
+  </div>
+</section>
+
+{% if stats %}
+<section class="stats">
+  <div class="wrap stats__grid">
+    {% for s in stats %}
+      <div class="stat reveal"><strong>{{ s.value }}</strong><span>{% tr s 'label' %}</span></div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="wrap">
+    <header class="section__head">
+      <p class="kicker"><span class="num">01</span>{% t 'work_kicker' %}</p>
+      <h2 class="h2">{% t 'work_title' %}</h2>
+      <a href="{% url 'projects' %}" class="link-arrow">{% t 'nav_projects' %} <span aria-hidden="true">→</span></a>
+    </header>
+    <div class="pgrid">
+      {% for p in projects %}{% include "partials/project_card.html" %}{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt">
+  <div class="wrap">
+    <header class="section__head">
+      <p class="kicker"><span class="num">02</span>{% t 'services_kicker' %}</p>
+      <h2 class="h2">{% t 'services_title' %}</h2>
+      <a href="{% url 'services' %}" class="link-arrow">{% t 'nav_services' %} <span aria-hidden="true">→</span></a>
+    </header>
+    <div class="sgrid">
+      {% for s in services %}
+      <article class="scard reveal">
+        {% include "partials/service_icon.html" with icon=s.icon %}
+        <h3>{% tr s 'title' %}</h3>
+        <p>{% tr s 'text' %}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <header class="section__head">
+      <p class="kicker"><span class="num">03</span>{% t 'process_kicker' %}</p>
+      <h2 class="h2">{% t 'process_title' %}</h2>
+    </header>
+    <ol class="steps">
+      {% for st in steps %}
+      <li class="step reveal"><span class="step__n">0{{ forloop.counter }}</span><h3>{% tr st 'title' %}</h3><p>{% tr st 'text' %}</p></li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+{% if testimonials %}
+<section class="section section--alt">
+  <div class="wrap">
+    <header class="section__head">
+      <p class="kicker"><span class="num">04</span>{% t 'testi_kicker' %}</p>
+    </header>
+    <div class="tgrid">
+      {% for q in testimonials %}
+      <figure class="tcard reveal">
+        <div class="stars" aria-label="{{ q.rating }}/5">{% for i in "12345" %}<span{% if forloop.counter > q.rating %} class="off"{% endif %}>★</span>{% endfor %}</div>
+        <blockquote>“{{ q.quote }}”</blockquote>
+        <figcaption><strong>{{ q.name }}</strong>{% if q.role %}<span>{{ q.role }}</span>{% endif %}</figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% include "partials/cta.html" %}
+{% endblock %}

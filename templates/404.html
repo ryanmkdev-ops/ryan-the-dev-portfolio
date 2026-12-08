@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load rtd %}
+{% block title %}404 — Ryan The Dev{% endblock %}
+{% block content %}
+<section class="page-hero page-hero--center">
+  <div class="wrap">
+    <p class="big404">404</p>
+    <h1 class="h2">{% t 'notfound' %}</h1>
+    <a href="{% url 'home' %}" class="btn btn--primary">{% t 'back_home' %}</a>
+  </div>
+</section>
+{% endblock %}

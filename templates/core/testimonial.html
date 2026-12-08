@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load rtd %}
+{% block title %}{% t 'testi_title' %} — Ryan The Dev{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="wrap">
+    <p class="kicker">Ryan The Dev</p>
+    <h1 class="h1">{% t 'testi_title' %}</h1>
+    {% if invalid %}<p class="lead">{% t 't_invalid' %}</p>
+    {% elif not done %}<p class="lead">{% t 'testi_sub' %}</p>{% endif %}
+  </div>
+</section>
+{% if form %}
+<section class="section section--tight">
+  <div class="wrap contact contact--single">
+    <form method="post" class="form formbox" novalidate>
+      {% csrf_token %}
+      {% include "partials/field.html" with f=form.name label='f_name' req=1 %}
+      {% include "partials/field.html" with f=form.role label='t_role' %}
+      {% include "partials/field.html" with f=form.quote label='t_quote' req=1 area=1 %}
+      <fieldset class="rating">
+        <legend class="field__label">{% t 't_rating' %}</legend>
+        {% for v in "54321" %}<input type="radio" id="r{{ v }}" name="rating" value="{{ v }}"{% if v == "5" %} checked{% endif %}><label for="r{{ v }}" aria-label="{{ v }}/5">★</label>{% endfor %}
+      </fieldset>
+      <button class="btn btn--primary" type="submit">{% t 'send' %} <span aria-hidden="true">→</span></button>
+    </form>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

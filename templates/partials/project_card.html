@@ -1,0 +1,24 @@
+{% load rtd %}
+<article class="pcard{% if p.status == 'soon' %} pcard--soon{% endif %}{% if p.featured %} pcard--featured{% endif %} reveal">
+  <div class="pcard__shot">
+    <div class="pcard__chrome"><i></i><i></i><i></i>{% if p.url %}<span>{{ p.url|cut:"https://"|cut:"/" }}</span>{% endif %}</div>
+    {% if p.image %}
+      <img src="{{ p.image.url }}" alt="{{ p.title }} — {% tr p 'kind' %}" loading="lazy" width="1200" height="600">
+    {% else %}
+      <div class="pcard__placeholder"><span>{% t 'soon' %}</span></div>
+    {% endif %}
+  </div>
+  <div class="pcard__body">
+    <p class="pcard__meta">
+      {% include "partials/flag.html" with code=p.country|upper %}
+      <span>{% tr p 'kind' %}</span>
+      <span class="pill {% if p.status == 'soon' %}pill--muted{% else %}pill--live{% endif %}">{% if p.status == 'soon' %}{% t 'soon' %}{% else %}{% t 'live' %}{% endif %}</span>
+    </p>
+    <h3 class="pcard__title">{{ p.title }}</h3>
+    <p class="pcard__text">{% tr p 'summary' %}</p>
+    <ul class="tags">{% for tag in p.tag_list %}<li>{{ tag }}</li>{% endfor %}</ul>
+    {% if p.url and p.status == 'live' %}
+      <a class="link-arrow" href="{{ p.url }}" target="_blank" rel="noopener">{% t 'visit' %} <span aria-hidden="true">↗</span></a>
+    {% endif %}
+  </div>
+</article>

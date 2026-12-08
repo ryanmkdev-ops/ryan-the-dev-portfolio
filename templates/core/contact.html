@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load rtd %}
+{% block title %}{% t 'nav_contact' %} — Ryan The Dev{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="wrap">
+    <p class="kicker">{% t 'nav_contact' %}</p>
+    <h1 class="h1 split">{% t 'contact_title' %}</h1>
+    <p class="lead">{% t 'contact_sub' %}</p>
+  </div>
+</section>
+<section class="section section--tight">
+  <div class="wrap contact">
+    <div class="formbox">
+      <div class="tabs" role="tablist">
+        <button role="tab" type="button" data-tab="message" aria-selected="{% if kind != 'call' %}true{% else %}false{% endif %}">{% t 'tab_message' %}</button>
+        <button role="tab" type="button" data-tab="call" aria-selected="{% if kind == 'call' %}true{% else %}false{% endif %}">{% t 'tab_call' %}</button>
+      </div>
+
+      <form method="post" class="form" data-panel="message" {% if kind == 'call' %}hidden{% endif %} novalidate>
+        {% csrf_token %}<input type="hidden" name="kind" value="message">
+        <div class="hp" aria-hidden="true">{{ mform.website }}</div>
+        {% include "partials/field.html" with f=mform.name label='f_name' req=1 %}
+        <div class="form__row">
+          {% include "partials/field.html" with f=mform.email label='f_email' req=1 type='email' %}
+          {% include "partials/field.html" with f=mform.phone label='f_phone' %}
+        </div>
+        {% include "partials/field.html" with f=mform.subject label='f_subject' %}
+        {% include "partials/field.html" with f=mform.body label='f_body' req=1 area=1 %}
+        <button class="btn btn--primary" type="submit">{% t 'send' %} <span aria-hidden="true">→</span></button>
+        <p class="form__note">{% t 'privacy_note' %} <a href="{% url 'privacy' %}">{% t 'privacy' %}</a></p>
+      </form>
+
+      <form method="post" class="form" data-panel="call" {% if kind != 'call' %}hidden{% endif %} novalidate>
+        {% csrf_token %}<input type="hidden" name="kind" value="call">
+        <div class="hp" aria-hidden="true">{{ cform.website }}</div>
+        {% include "partials/field.html" with f=cform.name label='f_name' req=1 %}
+        <div class="form__row">
+          {% include "partials/field.html" with f=cform.email label='f_email' req=1 type='email' %}
+          {% include "partials/field.html" with f=cform.phone label='f_phone' req=1 %}
+        </div>
+        {% include "partials/field.html" with f=cform.preferred_time label='f_time' req=1 %}
+        {% include "partials/field.html" with f=cform.subject label='f_topic' %}
+        <button class="btn btn--primary" type="submit">{% t 'book' %} <span aria-hidden="true">→</span></button>
+        <p class="form__note">{% t 'privacy_note' %} <a href="{% url 'privacy' %}">{% t 'privacy' %}</a></p>
+      </form>
+    </div>
+
+    <aside class="direct">
+      <p class="kicker">{% t 'or_direct' %}</p>
+      {% if site.whatsapp %}<a class="direct__item" href="https://wa.me/{{ site.whatsapp_digits }}" target="_blank" rel="noopener"><span>WhatsApp</span><strong>{{ site.whatsapp }}</strong></a>{% endif %}
+      {% if site.email %}<a class="direct__item" href="mailto:{{ site.email }}"><span>E-mail</span><strong>{{ site.email }}</strong></a>{% endif %}
+      <div class="direct__social">{% include "partials/socials.html" %}</div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
