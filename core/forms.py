@@ -16,7 +16,6 @@ class MessageForm(HoneypotMixin, forms.ModelForm):
     class Meta:
         model = Message
         fields = ["name", "email", "phone", "subject", "body"]
-        # the page's own markup renders these fields; names match the model
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

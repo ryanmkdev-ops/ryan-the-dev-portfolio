@@ -1,0 +1,6 @@
+{% load rtd %}<label class="field{% if f.errors %} field--error{% endif %}">
+  <span class="field__label">{% t label %}{% if req %} <em>*</em>{% endif %}</span>
+  {% if area %}<textarea name="{{ f.html_name }}" rows="5"{% if req %} required{% endif %}>{{ f.value|default:'' }}</textarea>
+  {% else %}<input type="{{ type|default:'text' }}" name="{{ f.html_name }}" value="{{ f.value|default:'' }}"{% if req %} required{% endif %}{% if type == 'email' %} autocomplete="email"{% elif f.name == 'name' %} autocomplete="name"{% elif f.name == 'phone' %} autocomplete="tel" inputmode="tel"{% endif %}>{% endif %}
+  {% for e in f.errors %}<span class="field__err">{{ e }}</span>{% endfor %}
+</label>

@@ -10,8 +10,8 @@ from core.models import FAQ, ProcessStep, Project, Service, SiteSettings, Skill,
 SEED = Path(settings.BASE_DIR) / "static" / "seed"
 
 ABOUT_EN = (
-    "I have built things on computers since I was a kid, and I want to make systems that "
-    "thousands of people use every day.\n\n"
+    "I've been hooked on technology since I was a kid. Not just using it, but wanting to build "
+    "my own systems that thousands of people would rely on every day.\n\n"
     "Today I'm a student and freelance full-stack developer based in Zambia, working with clients "
     "in Zambia, the DRC and anywhere remote. I build websites, web apps and Flutter mobile apps, "
     "with Django on the back end and React on the front.\n\n"
@@ -19,8 +19,8 @@ ABOUT_EN = (
     "PDF tickets and a phone scanner that rejects any ticket used twice."
 )
 ABOUT_FR = (
-    "Je construis des choses sur ordinateur depuis l'enfance, et je veux créer des systèmes que "
-    "des milliers de personnes utilisent chaque jour.\n\n"
+    "La technologie me passionne depuis l'enfance. Pas seulement pour l'utiliser : je voulais "
+    "construire mes propres systèmes, utilisés chaque jour par des milliers de personnes.\n\n"
     "Aujourd'hui, je suis étudiant et développeur full-stack freelance basé en Zambie. Je travaille "
     "avec des clients en Zambie, en RDC et partout à distance. Je crée des sites, des applications web "
     "et des applications mobiles Flutter, avec Django côté serveur et React côté interface.\n\n"
@@ -54,8 +54,8 @@ STEPS = [
      "On parle de votre idée, de vos utilisateurs et de votre budget. Devis gratuit."),
     ("Design", "Concevoir", "I sketch the screens in Figma so you see the product before it's built.",
      "Je dessine les écrans sur Figma pour que vous voyiez le produit avant qu'il soit construit."),
-    ("Build", "Développer", "You see the work in progress every week, on a test link.",
-     "Vous voyez le travail avancer chaque semaine, sur un lien de test."),
+    ("Build", "Développer", "Clear updates: you see progress every week, not just at the end.",
+     "Des points réguliers : vous voyez l'avancement chaque semaine, pas seulement à la fin."),
     ("Deliver", "Livrer", "Launch on your domain, in your name, with a walkthrough of your dashboard.",
      "Mise en ligne sur votre domaine, à votre nom, avec une prise en main de votre tableau de bord."),
     ("Support", "Suivre", "Optional paid maintenance keeps it updated, backed up and running.",
@@ -107,17 +107,17 @@ PROJECTS = [
     dict(title="Church Ticketing", featured=True, order=1, country="CD", status="live",
          url="https://rysukuna.pythonanywhere.com/",
          kind_en="Ticketing system", kind_fr="Billetterie en ligne",
-         summary_en="Booking for a church evening in Likasi: PDF tickets with a QR code, and a phone scanner at the door that refuses a ticket used twice.",
+         summary_en="Online booking for a worship and dinner evening: two ticket types, PDF tickets with single-use QR codes, and a phone-camera scanner at the door that refuses any ticket used twice.",
          summary_fr="Réservation en ligne pour une soirée de louange et agape : deux types de billets, billets PDF avec QR code à usage unique, et un scanner sur téléphone qui refuse tout billet déjà utilisé.",
          tags="Django, QR codes, PDF tickets, Scanner, Admin dashboard", image="church.webp"),
     dict(title="Milady Made By Star", order=2, country="CD", status="live", url="",
          kind_en="Bakery website + dashboard", kind_fr="Site de pâtisserie + tableau de bord",
-         summary_en="A cake catalogue with search and one-tap WhatsApp orders, and a dashboard where the owner adds cakes and answers enquiries.",
+         summary_en="Showcase site for a custom cake maker: a searchable cake catalogue, one-tap WhatsApp ordering, and a dashboard where the owner manages cakes, enquiries and reviews.",
          summary_fr="Site vitrine pour une pâtissière sur mesure : catalogue de gâteaux avec recherche, commande en un clic sur WhatsApp, et un tableau de bord pour gérer gâteaux, demandes et avis.",
          tags="Django, Tailwind, PostgreSQL, EN/FR, WhatsApp", image="milady.webp"),
     dict(title="Cake Shop E-commerce", order=3, country="CD", status="soon", url="",
          kind_en="Online shop", kind_fr="Boutique en ligne",
-         summary_en="An online cake shop for Kinshasa with a cart, delivery zones and Mobile Money payments.",
+         summary_en="A full online store for a cake maker in Kinshasa, with cart, delivery zones and mobile payments.",
          summary_fr="Une boutique en ligne complète pour une pâtissière à Kinshasa, avec panier, zones de livraison et paiement mobile.",
          tags="Django, E-commerce, Mobile Money", image=""),
 ]
@@ -138,7 +138,7 @@ class Command(BaseCommand):
         if not s.about_en:
             s.hero_sub_en, s.hero_sub_fr = "", ""
             s.about_en, s.about_fr = ABOUT_EN, ABOUT_FR
-            s.value_en = "You see the work in progress every week, on a test link."
+            s.value_en = "Clear updates: you see progress every week, not just at the end."
             s.value_fr = "Des points réguliers : vous voyez l'avancement chaque semaine, pas seulement à la fin."
             s.email = "ryanmkdev@gmail.com"
             s.whatsapp = "+260965546355"

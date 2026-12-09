@@ -31,7 +31,10 @@ class Command(BaseCommand):
                 p.save()
         for old, (en, fr) in FAQS.items():
             FAQ.objects.filter(question_en=old).update(question_en=en, question_fr=fr)
-        Service.objects.filter(title_en="And more").delete()
+        Service.objects.get_or_create(title_en="And more", defaults=dict(
+            icon="more", title_fr="Et plus encore", order=5,
+            text_en="Got something else in mind? If it runs on the web or a phone, let's talk.",
+            text_fr="Vous avez autre chose en tête ? Si ça tourne sur le web ou un téléphone, parlons-en."))
         ProcessStep.objects.filter(title_en="Build").update(
             text_en="You see the work in progress every week, on a test link.",
             text_fr="Vous voyez le travail avancer chaque semaine, sur un lien de test.")
