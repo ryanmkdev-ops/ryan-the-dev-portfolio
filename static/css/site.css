@@ -698,3 +698,10 @@ p { margin: 0; }
 }
 .hero__badge span, .avail { font-size: 13px; }
 .hero__badge strong { font-weight: 600; }
+
+/* the hero's 3D logo: a canvas where the flat tile hangs; the flat tile stays without WebGL */
+.hero__3d { position: absolute; top: 0; right: max(8px, calc((100vw - var(--max)) / 2 - 40px)); width: 440px; height: 440px; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .8s var(--ease) .3s; }
+.hero__3d canvas { width: 100%; height: 100%; display: block; pointer-events: auto; cursor: grab; touch-action: pan-y; }
+.hero.logo3d-ready .hero__3d { opacity: 1; }
+.hero.logo3d-ready .hero__rope { display: none; }
+@media (max-width: 900px) { .hero__3d { right: -30px; width: 250px; height: 250px; } }

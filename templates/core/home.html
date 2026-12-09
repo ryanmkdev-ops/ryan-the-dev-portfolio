@@ -11,6 +11,7 @@
       <span class="swing__tile">R</span>
     </div>
   </div>
+  <div class="hero__3d" data-logo3d aria-hidden="true"><canvas></canvas></div>
   <div class="wrap hero__grid">
     <div class="hero__copy">
       <p class="kicker"><span class="kicker__dot"></span>{% t 'hero_kicker' %}</p>
@@ -146,3 +147,5 @@
 
 {% include "partials/cta.html" %}
 {% endblock %}
+
+{% block scripts %}<script type="module" src="{% static 'js/logo3d.js' %}?v=2"></script>{% endblock %}
