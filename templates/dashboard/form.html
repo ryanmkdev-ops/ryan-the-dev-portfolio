@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{% if back %}<a href="{{ back }}" class="crumb">{{ label }}</a> / {% endif %}{{ title }}{% endblock %}
+{% block content %}
+<p class="help">{{ help }}</p>
+<form method="post" enctype="multipart/form-data" class="card dform rise" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<p class="err-box">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+  {% if groups %}
+    {% for gtitle, names in groups %}
+      <fieldset class="fgroup"><legend>{{ gtitle }}</legend>
+        <div class="fgrid">{% for f in form %}{% if f.name in names %}{% include "dashboard/_field.html" %}{% endif %}{% endfor %}</div>
+      </fieldset>
+    {% endfor %}
+  {% else %}
+    <div class="fgrid">{% for f in form %}{% include "dashboard/_field.html" %}{% endfor %}</div>
+  {% endif %}
+  <div class="form-actions">
+    <button class="dbtn dbtn--primary">Save</button>
+    {% if back %}<a href="{{ back }}" class="dbtn dbtn--ghost">Cancel</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

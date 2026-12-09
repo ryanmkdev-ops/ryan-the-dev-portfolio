@@ -1,0 +1,30 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Inbox{% endblock %}
+{% block heading %}Inbox{% endblock %}
+{% block content %}
+<div class="filters">
+  <div class="seg">
+    <a href="?show=new{% if kind %}&kind={{ kind }}{% endif %}" {% if show == 'new' %}aria-current="true"{% endif %}>New</a>
+    <a href="?show=done{% if kind %}&kind={{ kind }}{% endif %}" {% if show == 'done' %}aria-current="true"{% endif %}>Done</a>
+    <a href="?show=all{% if kind %}&kind={{ kind }}{% endif %}" {% if show == 'all' %}aria-current="true"{% endif %}>All</a>
+  </div>
+  <div class="seg">
+    <a href="?show={{ show }}" {% if not kind %}aria-current="true"{% endif %}>Everything</a>
+    <a href="?show={{ show }}&kind=message" {% if kind == 'message' %}aria-current="true"{% endif %}>Messages</a>
+    <a href="?show={{ show }}&kind=call" {% if kind == 'call' %}aria-current="true"{% endif %}>Call requests</a>
+  </div>
+</div>
+<section class="card rise">
+  {% if items %}
+  <ul class="list">
+    {% for m in items %}
+    <li><a href="{% url 'dash:message' m.pk %}" class="list__row{% if not m.handled %} is-new{% endif %}">
+      <span class="badge badge--{{ m.kind }}">{% if m.kind == 'call' %}Call{% else %}Message{% endif %}</span>
+      <strong>{{ m.name }}</strong>
+      <span class="muted ellipsis">{% if m.kind == 'call' %}{{ m.preferred_time }}{% else %}{{ m.subject|default:m.body|truncatechars:80 }}{% endif %}</span>
+      <time class="muted">{{ m.created|date:"j M, H:i" }}</time></a></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="empty">{% if show == 'new' %}All caught up — no new messages.{% else %}Nothing here yet.{% endif %}</p>{% endif %}
+</section>
+{% endblock %}

@@ -8,10 +8,10 @@ source venv/bin/activate
 python manage.py runserver 8010
 ```
 
-Site: http://localhost:8010 · Admin: http://localhost:8010/admin/
-Your local admin login is in `.local-admin.txt` (never commit it).
+Site: http://localhost:8010 · Dashboard: http://localhost:8010/dashboard/
+Your local login is in `.local-admin.txt` (never commit it). The plain Django admin still exists at `/django-admin/` as a backup.
 
-## What you can edit in the admin
+## What you can edit in the dashboard (`/dashboard/`)
 
 | Section | What it controls |
 | --- | --- |

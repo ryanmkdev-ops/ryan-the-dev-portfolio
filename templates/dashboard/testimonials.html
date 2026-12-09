@@ -1,0 +1,49 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Testimonials{% endblock %}
+{% block heading %}Testimonials{% endblock %}
+{% block content %}
+<section class="card rise">
+  <header class="card__head"><h2>Ask a client</h2><span class="muted">Each link works once. Nothing shows on your site until you approve it.</span></header>
+  <form method="post" class="inline-form">
+    {% csrf_token %}
+    <label class="dfield grow"><span>{{ form.client_label.label }}</span><input name="client_label" placeholder="e.g. Church Likasi" required value="{{ form.client_label.value|default:'' }}"></label>
+    <button class="dbtn dbtn--primary">Create link</button>
+  </form>
+  {% if new_link %}
+  <div class="newlink pop">
+    <input readonly value="{{ new_link }}" id="newlink">
+    <button type="button" class="dbtn dbtn--primary" data-copy="#newlink">Copy link</button>
+    <a class="dbtn dbtn--wa" target="_blank" rel="noopener" href="https://wa.me/?text={{ new_link|urlencode }}">Send on WhatsApp</a>
+  </div>
+  {% endif %}
+</section>
+
+<section class="card rise">
+  <header class="card__head"><h2>Waiting for your approval</h2></header>
+  {% for t in pending %}{% include "dashboard/_testimonial.html" %}{% empty %}<p class="empty">Nothing to review.</p>{% endfor %}
+</section>
+
+<section class="card rise">
+  <header class="card__head"><h2>On your website</h2></header>
+  {% for t in approved %}{% include "dashboard/_testimonial.html" %}{% empty %}<p class="empty">No approved testimonials yet.</p>{% endfor %}
+</section>
+
+{% if invites %}
+<section class="card rise">
+  <header class="card__head"><h2>Links you sent</h2></header>
+  <ul class="list">
+    {% for i, url in invites %}
+    <li class="list__row list__row--static">
+      <span class="badge {% if i.used %}badge--done{% else %}badge--call{% endif %}">{% if i.used %}Used{% else %}Waiting{% endif %}</span>
+      <strong>{{ i.client_label }}</strong>
+      <span class="muted ellipsis">{{ url }}</span>
+      <span class="row-actions">
+        {% if not i.used %}<button type="button" class="dbtn dbtn--sm dbtn--ghost" data-copy-text="{{ url }}">Copy</button>{% endif %}
+        <form method="post" action="{% url 'dash:invite_delete' i.pk %}" data-confirm="Cancel this link?">{% csrf_token %}<button class="dbtn dbtn--sm dbtn--ghost">Remove</button></form>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

@@ -40,17 +40,25 @@
 
   /* headline word reveal */
   var splitDone = false;
+  function splitWords(el) {
+    if (reduced) return;
+    var text = el.textContent.trim();
+    el.setAttribute("aria-label", text);
+    el.innerHTML = text.split(/\s+/).map(function (w, i) {
+      return '<span class="w" aria-hidden="true"><span style="--i:' + i + '">' + w + "</span></span>";
+    }).join(" ");
+  }
+  var headIO = ("IntersectionObserver" in window) ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("is-in"); headIO.unobserve(e.target); } });
+  }, { threshold: 0.4 }) : null;
   function startSplit() {
     if (splitDone) return; splitDone = true;
+    var hero = document.querySelector(".hero");
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (hero) hero.classList.add("is-in"); }); });
     document.querySelectorAll(".split").forEach(function (el) {
-      if (!reduced) {
-        var words = el.textContent.trim().split(/\s+/);
-        el.setAttribute("aria-label", el.textContent.trim());
-        el.innerHTML = words.map(function (w, i) {
-          return '<span class="w" aria-hidden="true"><span style="--i:' + i + '">' + w + "</span></span>";
-        }).join(" ");
-      }
-      requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("is-in"); }); });
+      splitWords(el);
+      if (el.classList.contains("split--scroll") && headIO && !reduced) headIO.observe(el);
+      else requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add("is-in"); }); });
     });
   }
 
@@ -132,6 +140,93 @@
     window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(render); } }, { passive: true });
     window.addEventListener("resize", render);
     render();
+  }
+
+  var finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  /* one scroll loop for: progress bar, marquee speed, card image parallax, footer wordmark */
+  var bar = document.querySelector(".progress span");
+  var marquee = document.querySelector("[data-marquee]");
+  var shots = document.querySelectorAll(".pcard__shot img");
+  var word = document.querySelector("[data-wordmark]");
+  var lastY = window.scrollY, mx = 0, boost = 0, loopOn = false;
+  function frame() {
+    var y = window.scrollY, h = document.documentElement.scrollHeight - innerHeight;
+    var dy = y - lastY; lastY = y;
+    if (bar) bar.style.transform = "scaleX(" + (h > 0 ? y / h : 0) + ")";
+    if (marquee && !reduced) {
+      boost += (Math.min(40, Math.abs(dy)) * 0.18 - boost) * 0.08;
+      mx -= 0.6 + boost;
+      var half = marquee.scrollWidth / 2;
+      if (half) { mx = mx % half; if (mx > 0) mx -= half; }
+      marquee.style.transform = "translate3d(" + mx + "px,0,0) skewX(" + (-Math.max(-8, Math.min(8, dy * 0.25))) + "deg)";
+    }
+    if (!reduced) shots.forEach(function (img) {
+      var r = img.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      var c = (r.top + r.height / 2) / innerHeight - 0.5;
+      img.style.setProperty("--iy", (c * -24).toFixed(1) + "px");
+    });
+    if (word) {
+      var wr = word.getBoundingClientRect();
+      var wp = Math.max(0, Math.min(1, (innerHeight - wr.top) / (wr.height + innerHeight * 0.35)));
+      word.style.setProperty("--wp", reduced ? 1 : wp.toFixed(3));
+      word.style.setProperty("--fill", (wp * 100).toFixed(1) + "%");
+    }
+    requestAnimationFrame(frame);
+  }
+  if (!loopOn) { loopOn = true; requestAnimationFrame(frame); }
+
+  /* count-up for numeric stats (2 → "2", "24h" → counts 0..24 then "h") */
+  var counters = document.querySelectorAll("[data-countup]");
+  if (counters.length && "IntersectionObserver" in window && !reduced) {
+    var cio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        cio.unobserve(e.target);
+        var el = e.target, raw = el.textContent.trim(), m = raw.match(/^(\d+)(.*)$/);
+        if (!m) return;
+        var to = parseInt(m[1], 10), suffix = m[2], t0 = performance.now(), dur = 1200;
+        (function step(now) {
+          var p = Math.min(1, (now - t0) / dur), ease = 1 - Math.pow(1 - p, 4);
+          el.textContent = Math.round(to * ease) + suffix;
+          if (p < 1) requestAnimationFrame(step);
+        })(t0);
+      });
+    }, { threshold: 0.6 });
+    counters.forEach(function (c) { cio.observe(c); });
+  }
+
+  if (finePointer && !reduced) {
+    /* magnetic primary buttons */
+    document.querySelectorAll(".btn--primary, .btn--light, .nav__cta").forEach(function (b) {
+      b.addEventListener("pointermove", function (e) {
+        var r = b.getBoundingClientRect();
+        b.style.setProperty("--mx", ((e.clientX - r.left - r.width / 2) * 0.22).toFixed(1) + "px");
+        b.style.setProperty("--my", ((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1) + "px");
+      });
+      b.addEventListener("pointerleave", function () { b.style.setProperty("--mx", "0px"); b.style.setProperty("--my", "0px"); });
+    });
+
+    /* hero depth: panel and badge drift against the pointer */
+    var visual = document.querySelector("[data-parallax]");
+    var heroEl = document.querySelector(".hero");
+    if (visual && heroEl) heroEl.addEventListener("pointermove", function (e) {
+      visual.style.setProperty("--px", ((e.clientX / innerWidth) - 0.5).toFixed(3));
+      visual.style.setProperty("--py", ((e.clientY / innerHeight) - 0.5).toFixed(3));
+    });
+
+    /* project cards tilt toward the pointer, with a soft light following it */
+    document.querySelectorAll(".pcard").forEach(function (card) {
+      card.addEventListener("pointermove", function (e) {
+        var r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        card.style.setProperty("--ry", ((x - 0.5) * 5).toFixed(2) + "deg");
+        card.style.setProperty("--rx", ((0.5 - y) * 4).toFixed(2) + "deg");
+        card.style.setProperty("--gx", (x * 100).toFixed(1) + "%");
+        card.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
+      });
+      card.addEventListener("pointerleave", function () { card.style.setProperty("--rx", "0deg"); card.style.setProperty("--ry", "0deg"); });
+    });
   }
 
   /* contact tabs */

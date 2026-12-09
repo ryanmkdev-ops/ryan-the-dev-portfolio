@@ -1,0 +1,10 @@
+<article class="tq">
+  <div class="tq__stars">{% for i in "12345" %}<span{% if forloop.counter > t.rating %} class="off"{% endif %}>★</span>{% endfor %}</div>
+  <blockquote>“{{ t.quote }}”</blockquote>
+  <p><strong>{{ t.name }}</strong>{% if t.role %} <span class="muted">· {{ t.role }}</span>{% endif %}</p>
+  <div class="tq__actions">
+    <form method="post" action="{% url 'dash:testimonial_toggle' t.pk %}">{% csrf_token %}
+      <button class="dbtn dbtn--sm {% if t.approved %}dbtn--ghost{% else %}dbtn--primary{% endif %}">{% if t.approved %}Hide from site{% else %}✓ Approve{% endif %}</button></form>
+    <form method="post" action="{% url 'dash:testimonial_delete' t.pk %}" data-confirm="Delete this testimonial?">{% csrf_token %}<button class="dbtn dbtn--sm dbtn--ghost">Delete</button></form>
+  </div>
+</article>

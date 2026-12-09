@@ -1,0 +1,56 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Home{% endblock %}
+{% block heading %}Overview{% endblock %}
+{% block actions %}
+<form method="post" action="{% url 'dash:toggle_available' %}">{% csrf_token %}
+  <button class="switch{% if site.available %} is-on{% endif %}" aria-pressed="{% if site.available %}true{% else %}false{% endif %}">
+    <i></i><span>{% if site.available %}Available for projects{% else %}Not available{% endif %}</span>
+  </button>
+</form>
+{% endblock %}
+{% block content %}
+<section class="kpis">
+  <article class="kpi rise"><span>Visitors · 7 days</span><strong data-count="{{ week }}">{{ week }}</strong>
+    <em class="{% if trend >= 0 %}up{% else %}down{% endif %}">{% if trend >= 0 %}+{% endif %}{{ trend }} vs last week</em></article>
+  <article class="kpi rise"><span>Visitors · 30 days</span><strong data-count="{{ month }}">{{ month }}</strong><em>{{ total_views }} page views all time</em></article>
+  <a class="kpi kpi--link rise" href="{% url 'dash:inbox' %}"><span>New messages</span><strong data-count="{{ nav_unread }}">{{ nav_unread }}</strong><em>Open inbox →</em></a>
+  <a class="kpi kpi--link rise" href="{% url 'dash:testimonials' %}"><span>Testimonials to review</span><strong data-count="{{ nav_pending }}">{{ nav_pending }}</strong><em>Review →</em></a>
+</section>
+
+<section class="card rise">
+  <header class="card__head"><h2>Visitors, last 30 days</h2><span class="muted">{{ total_visitors }} visitors since launch</span></header>
+  <div class="chart" role="img" aria-label="Daily visitors for the last 30 days">
+    {% for d in days %}
+      <div class="chart__col" title="{{ d.date|date:'D j M' }} — {{ d.visitors }} visitors, {{ d.views }} views">
+        <span class="chart__bar" style="--h: {{ d.h }}%; --i: {{ forloop.counter0 }}"></span>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="chart__axis"><span>{{ days.0.date|date:"j M" }}</span><span>Today</span></div>
+</section>
+
+<div class="grid2">
+  <section class="card rise">
+    <header class="card__head"><h2>Latest messages</h2><a href="{% url 'dash:inbox' %}?show=all" class="link">All →</a></header>
+    {% if latest %}
+    <ul class="list">
+      {% for m in latest %}
+      <li><a href="{% url 'dash:message' m.pk %}" class="list__row{% if not m.handled %} is-new{% endif %}">
+        <span class="badge badge--{{ m.kind }}">{% if m.kind == 'call' %}Call{% else %}Message{% endif %}</span>
+        <strong>{{ m.name }}</strong><span class="muted ellipsis">{{ m.subject|default:m.body|truncatechars:60 }}</span>
+        <time class="muted">{{ m.created|timesince }} ago</time></a></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">No messages yet. They'll land here when someone uses your contact page.</p>{% endif %}
+  </section>
+  <section class="card rise">
+    <header class="card__head"><h2>Quick actions</h2></header>
+    <div class="quick">
+      <a href="{% url 'dash:content_new' 'projects' %}" class="quick__item"><b>+</b>Add a project</a>
+      <a href="{% url 'dash:testimonials' %}" class="quick__item"><b>↗</b>Ask a client for a testimonial</a>
+      <a href="{% url 'dash:settings' %}" class="quick__item"><b>✎</b>Edit headline & About</a>
+      <a href="/" target="_blank" rel="noopener" class="quick__item"><b>◎</b>View your website</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

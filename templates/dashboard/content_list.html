@@ -1,0 +1,28 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ label }}{% endblock %}
+{% block heading %}{{ label }}{% endblock %}
+{% block actions %}<a href="{% url 'dash:content_new' slug %}" class="dbtn dbtn--primary">+ New {{ singular }}</a>{% endblock %}
+{% block content %}
+<p class="help">{{ help }}</p>
+<section class="card rise">
+  {% if rows %}
+  <table class="table">
+    <thead><tr>{% for h in headers %}<th>{{ h|capfirst }}</th>{% endfor %}<th class="right">Order</th><th></th></tr></thead>
+    <tbody>
+      {% for obj, cells in rows %}
+      <tr>
+        {% for c in cells %}
+          <td{% if forloop.first %} class="strong"{% endif %}>{% if c is True %}<span class="badge badge--done">Yes</span>{% elif c is False %}<span class="muted">—</span>{% else %}{{ c|truncatechars:70 }}{% endif %}</td>
+        {% endfor %}
+        <td class="right muted">{{ obj.order }}</td>
+        <td class="right nowrap">
+          <a href="{% url 'dash:content_edit' slug obj.pk %}" class="dbtn dbtn--sm dbtn--ghost">Edit</a>
+          <form method="post" action="{% url 'dash:content_delete' slug obj.pk %}" data-confirm="Delete “{{ obj }}”?" class="inline">{% csrf_token %}<button class="dbtn dbtn--sm dbtn--ghost">Delete</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">Nothing yet. <a href="{% url 'dash:content_new' slug %}" class="link">Add the first {{ singular }} →</a></p>{% endif %}
+</section>
+{% endblock %}

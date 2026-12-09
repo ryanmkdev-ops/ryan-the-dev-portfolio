@@ -98,7 +98,7 @@ def testimonial(request, token):
         item.save()
         invite.used = True
         invite.save(update_fields=["used"])
-        _alert(f"[Portfolio] New testimonial from {item.name}", f"{item.quote}\n\nApprove it in the admin.")
+        _alert(f"[Portfolio] New testimonial from {item.name}", f"{item.quote}\n\nApprove it in your dashboard: /dashboard/testimonials/")
         messages.success(request, t("t_done", lang))
         return render(request, "core/testimonial.html", {"done": True})
     return render(request, "core/testimonial.html", {"form": form})
@@ -106,7 +106,7 @@ def testimonial(request, token):
 
 @require_GET
 def robots(request):
-    lines = ["User-agent: *", "Disallow: /admin/", "Disallow: /t/", f"Sitemap: {request.build_absolute_uri('/sitemap.xml')}"]
+    lines = ["User-agent: *", "Disallow: /admin/", "Disallow: /dashboard/", "Disallow: /django-admin/", "Disallow: /t/", f"Sitemap: {request.build_absolute_uri('/sitemap.xml')}"]
     return HttpResponse("\n".join(lines), content_type="text/plain")
 
 

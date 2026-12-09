@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.contrib.sitemaps import Sitemap
 from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path, reverse
+from django.views.generic import RedirectView
 
 from core import views
 
@@ -34,7 +35,9 @@ urlpatterns = [
     path("i18n/", include("django.conf.urls.i18n")),
     path("robots.txt", views.robots),
     path("sitemap.xml", sitemap, {"sitemaps": {"pages": StaticSitemap}}),
-    path("admin/", admin.site.urls),
+    path("dashboard/", include("core.dash_urls")),
+    path("django-admin/", admin.site.urls),
+    path("admin/", RedirectView.as_view(url="/dashboard/", permanent=False)),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 handler404 = "core.views.not_found"

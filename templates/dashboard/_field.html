@@ -1,0 +1,19 @@
+{% load rtd %}{% with w=f|widget_kind lang=f.name|lang_suffix %}
+<div class="dfield{% if f.errors %} has-err{% endif %}{% if w == 'textarea' %} full{% endif %}{% if w == 'checkbox' %} dfield--check full{% endif %}{% if w == 'file' %} full{% endif %}">
+  {% if w == 'checkbox' %}
+    <label class="check">{{ f }}<i></i><span>{{ f.label }}</span></label>
+  {% elif w == 'file' %}
+    <span class="dfield__label">{{ f.label }}</span>
+    <div class="upload">
+      {% if f.value and f.value.url %}<img src="{{ f.value.url }}" alt="" class="upload__preview">{% else %}<img alt="" class="upload__preview" hidden>{% endif %}
+      <label class="dbtn dbtn--ghost dbtn--sm">Choose image<input type="file" name="{{ f.html_name }}" accept="image/*" hidden data-preview></label>
+      {% if f.value and f.value.url %}<label class="check check--sm"><input type="checkbox" name="{{ f.html_name }}-clear"><i></i><span>Remove image</span></label>{% endif %}
+    </div>
+  {% else %}
+    <label class="dfield__label" for="{{ f.id_for_label }}">{{ f.label|clean_label }}{% if lang %} <em>{{ lang }}</em>{% endif %}</label>
+    {{ f }}
+  {% endif %}
+  {% if f.help_text %}<small>{{ f.help_text }}</small>{% endif %}
+  {% for e in f.errors %}<small class="err">{{ e }}</small>{% endfor %}
+</div>
+{% endwith %}

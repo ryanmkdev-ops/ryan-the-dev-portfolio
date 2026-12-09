@@ -1,0 +1,28 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ m.name }}{% endblock %}
+{% block heading %}<a href="{% url 'dash:inbox' %}" class="crumb">Inbox</a> / {{ m.name }}{% endblock %}
+{% block actions %}
+<form method="post" action="{% url 'dash:message_toggle' m.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'dash:inbox' %}">
+  <button class="dbtn {% if m.handled %}dbtn--ghost{% else %}dbtn--primary{% endif %}">{% if m.handled %}Mark as new{% else %}✓ Mark as done{% endif %}</button></form>
+{% endblock %}
+{% block content %}
+<section class="card msg rise">
+  <div class="msg__meta">
+    <span class="badge badge--{{ m.kind }}">{% if m.kind == 'call' %}Call request{% else %}Message{% endif %}</span>
+    <span class="muted">{{ m.created|date:"l j F Y, H:i" }} · site in {{ m.language|upper }}</span>
+  </div>
+  <dl class="facts-d">
+    <div><dt>Name</dt><dd>{{ m.name }}</dd></div>
+    <div><dt>Email</dt><dd><a href="mailto:{{ m.email }}">{{ m.email }}</a></dd></div>
+    {% if m.phone %}<div><dt>Phone</dt><dd>{{ m.phone }}</dd></div>{% endif %}
+    {% if m.preferred_time %}<div><dt>Preferred time</dt><dd>{{ m.preferred_time }}</dd></div>{% endif %}
+    {% if m.subject %}<div class="full"><dt>{% if m.kind == 'call' %}Topic{% else %}Subject{% endif %}</dt><dd>{{ m.subject }}</dd></div>{% endif %}
+  </dl>
+  {% if m.body %}<div class="msg__body">{{ m.body|linebreaks }}</div>{% endif %}
+  <div class="msg__actions">
+    <a class="dbtn dbtn--primary" href="mailto:{{ m.email }}?subject=Re: {{ m.subject|default:'Your project'|urlencode }}">Reply by email</a>
+    {% if wa %}<a class="dbtn dbtn--wa" href="https://wa.me/{{ wa }}" target="_blank" rel="noopener">Reply on WhatsApp</a>{% endif %}
+    <form method="post" action="{% url 'dash:message_delete' m.pk %}" data-confirm="Delete this message for good?">{% csrf_token %}<button class="dbtn dbtn--danger">Delete</button></form>
+  </div>
+</section>
+{% endblock %}

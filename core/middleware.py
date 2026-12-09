@@ -3,7 +3,7 @@ from django.utils import timezone
 
 from .models import DailyVisit
 
-SKIP_PREFIXES = ("/admin", "/static", "/media", "/favicon", "/robots", "/sitemap", "/i18n")
+SKIP_PREFIXES = ("/admin", "/dashboard", "/django-admin", "/static", "/media", "/favicon", "/robots", "/sitemap", "/i18n")
 BOT_HINTS = ("bot", "spider", "crawl", "slurp", "preview", "headless")
 
 

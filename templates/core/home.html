@@ -21,7 +21,7 @@
         <a href="{% url 'projects' %}" class="btn btn--ghost">{% t 'cta_work' %}</a>
       </div>
     </div>
-    <div class="hero__visual">
+    <div class="hero__visual" data-parallax>
       <div class="hero__panel" aria-hidden="true">
         <span class="hero__code">&lt;/&gt;</span>
         <span class="hero__ring"></span>
@@ -65,17 +65,25 @@
 <section class="stats">
   <div class="wrap stats__grid">
     {% for s in stats %}
-      <div class="stat reveal"><strong>{{ s.value }}</strong><span>{% tr s 'label' %}</span></div>
+      <div class="stat reveal"><strong data-countup>{{ s.value }}</strong><span>{% tr s 'label' %}</span></div>
     {% endfor %}
   </div>
 </section>
 {% endif %}
 
+<section class="marquee" aria-hidden="true">
+  <div class="marquee__track" data-marquee>
+    {% for i in "12" %}<div class="marquee__group">
+      <span>Django</span><i>✦</i><span>React</span><i>✦</i><span>Flutter</span><i>✦</i><span>Mobile Money</span><i>✦</i><span>FastAPI</span><i>✦</i><span>PostgreSQL</span><i>✦</i><span>{% if lang == 'fr' %}Billetterie{% else %}Ticketing{% endif %}</span><i>✦</i><span>Visa</span><i>✦</i><span>Figma</span><i>✦</i>
+    </div>{% endfor %}
+  </div>
+</section>
+
 <section class="section">
   <div class="wrap">
     <header class="section__head">
       <p class="kicker"><span class="num">01</span>{% t 'work_kicker' %}</p>
-      <h2 class="h2">{% t 'work_title' %}</h2>
+      <h2 class="h2 split split--scroll">{% t 'work_title' %}</h2>
       <a href="{% url 'projects' %}" class="link-arrow">{% t 'nav_projects' %} <span aria-hidden="true">→</span></a>
     </header>
     <div class="pgrid">
@@ -88,7 +96,7 @@
   <div class="wrap">
     <header class="section__head">
       <p class="kicker"><span class="num">02</span>{% t 'services_kicker' %}</p>
-      <h2 class="h2">{% t 'services_title' %}</h2>
+      <h2 class="h2 split split--scroll">{% t 'services_title' %}</h2>
       <a href="{% url 'services' %}" class="link-arrow">{% t 'nav_services' %} <span aria-hidden="true">→</span></a>
     </header>
     <div class="sgrid">
@@ -107,7 +115,7 @@
   <div class="wrap">
     <header class="section__head">
       <p class="kicker"><span class="num">03</span>{% t 'process_kicker' %}</p>
-      <h2 class="h2">{% t 'process_title' %}</h2>
+      <h2 class="h2 split split--scroll">{% t 'process_title' %}</h2>
     </header>
     <ol class="steps">
       {% for st in steps %}

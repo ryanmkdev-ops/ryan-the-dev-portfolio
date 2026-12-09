@@ -1,0 +1,63 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}Dashboard{% endblock %} · Ryan The Dev</title>
+<link rel="icon" href="{% static 'img/logo.svg' %}" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,500..900&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  (function () { var t = null; try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t); })();
+</script>
+<link rel="stylesheet" href="{% static 'css/dash.css' %}?v=1">
+</head>
+<body class="dash">
+{% block body %}
+<div class="shell">
+  <aside class="side" id="side">
+    <a href="{% url 'dash:home' %}" class="side__brand"><span class="tile">R</span><span>Dashboard</span></a>
+    <nav class="side__nav">
+      <p class="side__label">Overview</p>
+      <a href="{% url 'dash:home' %}" {% if section == 'home' %}aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24"><path d="M3 12 12 4l9 8M5 10v10h14V10"/></svg>Home</a>
+      <a href="{% url 'dash:inbox' %}" {% if section == 'inbox' %}aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24"><path d="M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z"/></svg>Inbox{% if nav_unread %}<b class="count">{{ nav_unread }}</b>{% endif %}</a>
+      <a href="{% url 'dash:testimonials' %}" {% if section == 'testimonials' %}aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Testimonials{% if nav_pending %}<b class="count">{{ nav_pending }}</b>{% endif %}</a>
+      <p class="side__label">Website content</p>
+      {% for slug, label in content_sections %}
+      <a href="{% url 'dash:content' slug %}" {% if section == slug %}aria-current="page"{% endif %}>
+        <span class="dot"></span>{{ label }}</a>
+      {% endfor %}
+      <a href="{% url 'dash:settings' %}" {% if section == 'settings' %}aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Site settings</a>
+    </nav>
+    <div class="side__foot">
+      <a href="/" target="_blank" rel="noopener" class="side__site">View website ↗</a>
+      <button type="button" class="theme-btn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <form method="post" action="{% url 'dash:logout' %}">{% csrf_token %}<button class="side__logout">Log out</button></form>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="menu-btn" type="button" aria-label="Menu" aria-controls="side" aria-expanded="false"><span></span><span></span></button>
+      <h1>{% block heading %}{% endblock %}</h1>
+      <div class="top__actions">{% block actions %}{% endblock %}</div>
+    </header>
+    {% if messages %}<div class="toasts">{% for m in messages %}<p class="toast" role="status">{{ m }}</p>{% endfor %}</div>{% endif %}
+    <div class="content">{% block content %}{% endblock %}</div>
+  </div>
+</div>
+<div class="scrim"></div>
+{% endblock %}
+<script src="{% static 'js/dash.js' %}?v=1" defer></script>
+</body>
+</html>

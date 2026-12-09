@@ -1,0 +1,20 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Log in{% endblock %}
+{% block body %}
+<main class="login">
+  <div class="login__card">
+    <div class="login__tile">R</div>
+    <h1>Welcome back, Ryan.</h1>
+    <p class="muted">Log in to manage your website.</p>
+    <form method="post" class="dform">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<p class="err-box">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</p>{% endif %}
+      <label class="dfield"><span>Username</span><input name="username" autocomplete="username" required autofocus value="{{ form.username.value|default:'' }}"></label>
+      <label class="dfield"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="dbtn dbtn--primary dbtn--wide">Log in</button>
+    </form>
+    <a href="/" class="login__back">← Back to the website</a>
+  </div>
+</main>
+{% endblock %}
