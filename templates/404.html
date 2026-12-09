@@ -1,12 +1,11 @@
 {% extends "base.html" %}
 {% load rtd %}
-{% block title %}404 — Ryan The Dev{% endblock %}
+{% block title %}404 · Ryan The Dev{% endblock %}
 {% block content %}
-<section class="page-hero page-hero--center">
+<section class="section page-text" aria-labelledby="nf-h">
   <div class="wrap">
-    <p class="big404">404</p>
-    <h1 class="h2">{% t 'notfound' %}</h1>
-    <a href="{% url 'home' %}" class="btn btn--primary">{% t 'back_home' %}</a>
+    <h1 id="nf-h">{% t 'notfound' %}</h1>
+    <div class="btn-row"><a class="btn btn--primary" href="{% url 'home' %}">{% t 'back_home' %}</a></div>
   </div>
 </section>
 {% endblock %}

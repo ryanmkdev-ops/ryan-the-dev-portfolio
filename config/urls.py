@@ -13,7 +13,7 @@ class StaticSitemap(Sitemap):
     changefreq = "monthly"
 
     def items(self):
-        return ["home", "projects", "services", "about", "faq", "contact", "privacy"]
+        return ["home", "privacy"]
 
     def location(self, item):
         return reverse(item)
@@ -25,10 +25,10 @@ admin.site.index_title = "Manage your portfolio"
 
 urlpatterns = [
     path("", views.home, name="home"),
-    path("work/", views.projects, name="projects"),
-    path("services/", views.services, name="services"),
-    path("about/", views.about, name="about"),
-    path("faq/", views.faq, name="faq"),
+    path("work/", views.to_section("work"), name="projects"),
+    path("services/", views.to_section("services"), name="services"),
+    path("about/", views.to_section("about"), name="about"),
+    path("faq/", views.to_section("faq"), name="faq"),
     path("contact/", views.contact, name="contact"),
     path("privacy/", views.privacy, name="privacy"),
     path("t/<uuid:token>/", views.testimonial, name="testimonial"),

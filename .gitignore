@@ -11,3 +11,5 @@ staticfiles/
 /*.jpg
 /*.jpeg
 /*.png
+.taste-skill/
+shots/

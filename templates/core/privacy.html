@@ -1,13 +1,12 @@
 {% extends "base.html" %}
 {% load rtd %}
-{% block title %}{% t 'privacy' %} — Ryan The Dev{% endblock %}
+{% block title %}{% t 'privacy' %} · Ryan The Dev{% endblock %}
 {% block content %}
-<section class="page-hero">
-  <div class="wrap"><p class="kicker">{% t 'privacy' %}</p><h1 class="h1">{% t 'privacy' %}</h1></div>
-</section>
-<section class="section section--tight">
-  <div class="wrap prose prose--narrow">
-  {% if lang == 'fr' %}
+<section class="section page-text" aria-labelledby="privacy-h">
+  <div class="wrap">
+    <h1 id="privacy-h">{% t 'privacy' %}</h1>
+    <div class="prose measure">
+    {% if lang == 'fr' %}
     <p>Ce site est géré par Ryan Monzi Kalonga (Ryan The Dev), en Zambie.</p>
     <h2>Ce que je collecte</h2>
     <p>Quand vous utilisez le formulaire de contact, de réservation d'appel ou de témoignage, j'enregistre les informations que vous saisissez : nom, e-mail, téléphone et votre message.</p>
@@ -28,6 +27,7 @@
     <h2>Your rights</h2>
     <p>You can ask to see or delete your data at any time by writing to <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
   {% endif %}
+    </div>
   </div>
 </section>
 {% endblock %}

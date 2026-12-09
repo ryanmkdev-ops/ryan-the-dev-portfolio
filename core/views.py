@@ -1,7 +1,9 @@
 from django.conf import settings
 from django.contrib import messages
 from django.core.mail import send_mail
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
+from django.utils.html import escape
+from django.utils.safestring import mark_safe
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET
@@ -20,40 +22,36 @@ def _alert(subject, body):
         send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [settings.ALERT_EMAIL], fail_silently=True)
 
 
+TOOLS = [
+    ("Django", "icons/django.svg"), ("FastAPI", "icons/fastapi.svg"), ("PostgreSQL", "icons/postgres.svg"),
+    ("React", "icons/react.svg"), ("Flutter", "icons/flutter.svg"), ("Figma", "icons/figma.svg"),
+    ("Git", "icons/git-icon.svg"), ("Linux", "icons/linux-tux.svg"),
+]
+
+
+def _statement(lang):
+    text, strong = t("statement", lang), t("statement_strong", lang)
+    html = escape(text).replace(escape(strong), f"<strong>{escape(strong)}</strong>", 1)
+    return mark_safe(html)
+
+
 def home(request):
     return render(request, "core/home.html", {
         "page": "home",
         "projects": Project.objects.all()[:3],
         "services": Service.objects.all(),
         "steps": ProcessStep.objects.all(),
-        "stats": Stat.objects.all(),
-        "testimonials": Testimonial.objects.filter(approved=True)[:6],
+        "faqs": FAQ.objects.all(),
+        "testimonial": Testimonial.objects.filter(approved=True).first(),
+        "tools": [{"name": n, "icon": i} for n, i in TOOLS],
+        "statement_html": _statement(_lang(request)),
     })
 
 
-def projects(request):
-    return render(request, "core/projects.html", {"page": "projects", "projects": Project.objects.all()})
-
-
-def services(request):
-    skills = {}
-    for s in Skill.objects.all():
-        skills.setdefault(s.group, []).append(s.name)
-    groups = [(key, skills.get(key, [])) for key, _ in Skill.GROUPS]
-    return render(request, "core/services.html", {
-        "page": "services",
-        "services": Service.objects.all(),
-        "steps": ProcessStep.objects.all(),
-        "groups": groups,
-    })
-
-
-def about(request):
-    return render(request, "core/about.html", {"page": "about", "stats": Stat.objects.all()})
-
-
-def faq(request):
-    return render(request, "core/faq.html", {"page": "faq", "faqs": FAQ.objects.all()})
+def to_section(anchor):
+    def view(request):
+        return redirect(reverse("home") + "#" + anchor, permanent=True)
+    return view
 
 
 def privacy(request):
@@ -62,28 +60,26 @@ def privacy(request):
 
 def contact(request):
     lang = _lang(request)
-    kind = request.POST.get("kind") or request.GET.get("tab") or "message"
-    mform = MessageForm(prefix="m")
-    cform = CallForm(prefix="c")
-    if request.method == "POST":
-        form = CallForm(request.POST, prefix="c") if kind == "call" else MessageForm(request.POST, prefix="m")
-        if form.is_valid():
-            msg = form.save(commit=False)
-            msg.kind = kind
-            msg.language = lang
-            msg.save()
-            _alert(
-                f"[Portfolio] New {msg.get_kind_display().lower()} from {msg.name}",
-                f"Name: {msg.name}\nEmail: {msg.email}\nPhone: {msg.phone}\n"
-                f"Subject: {msg.subject}\nWhen: {msg.preferred_time}\n\n{msg.body}",
-            )
-            messages.success(request, t("sent_call" if kind == "call" else "sent_msg", lang))
-            return redirect(reverse("contact") + ("?tab=call" if kind == "call" else ""))
-        if kind == "call":
-            cform = form
-        else:
-            mform = form
-    return render(request, "core/contact.html", {"page": "contact", "mform": mform, "cform": cform, "kind": kind})
+    if request.method != "POST":
+        return redirect(reverse("home") + "#quote")
+    form = MessageForm(request.POST)
+    wants_json = "application/json" in request.headers.get("Accept", "")
+    if form.is_valid():
+        msg = form.save(commit=False)
+        msg.kind = "call" if request.POST.get("call") else "message"
+        msg.language = lang
+        msg.save()
+        _alert(
+            f"[Portfolio] New {msg.get_kind_display().lower()} from {msg.name}",
+            f"Name: {msg.name}\nEmail: {msg.email}\nPhone: {msg.phone}\nNeed: {msg.subject}\n\n{msg.body}",
+        )
+        if wants_json:
+            return JsonResponse({"ok": True})
+        messages.success(request, t("sent", lang))
+        return redirect(reverse("home") + "#quote")
+    if wants_json:
+        return JsonResponse({"ok": False, "errors": form.errors}, status=400)
+    return redirect(reverse("home") + "#quote")
 
 
 def testimonial(request, token):
