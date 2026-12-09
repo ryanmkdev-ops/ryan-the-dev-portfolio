@@ -63,5 +63,16 @@ Your local admin login is in `.local-admin.txt` (never commit it).
 
 Updating later: `git pull`, then `python manage.py migrate && python manage.py collectstatic --noinput`, then Reload.
 
-Free plan notes: 512 MB disk, the address is `<username>.pythonanywhere.com`, and you must click
-"Run until 3 months from today" on the Web tab every 3 months to keep it online.
+Free plan notes: 512 MB disk, the address is `<username>.pythonanywhere.com`, and you must log in and click
+"Run until 1 month from today" on the Web tab at least once a month to keep it online
+(PythonAnywhere emails you a week before it would switch off).
+
+## Live
+
+- Site: https://ryanthedev.pythonanywhere.com (PythonAnywhere account `ryanthedev`)
+- Code on the server: `/home/ryanthedev/portfolio` · virtualenv: `/home/ryanthedev/portfolio/venv`
+- Update the live site after pushing changes — in a PythonAnywhere Bash console:
+  ```bash
+  cd ~/portfolio && git pull && source venv/bin/activate && python manage.py migrate && python manage.py collectstatic --noinput
+  ```
+  then click **Reload** on the Web tab.
