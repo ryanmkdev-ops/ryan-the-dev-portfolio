@@ -139,7 +139,7 @@ class Project(Bilingual):
 
     def get_absolute_url(self):
         from django.urls import reverse
-        return reverse("project", args=[self.slug])
+        return reverse("project", args=[self.slug]) if self.slug else reverse("projects")
 
     def flow_steps(self, lang):
         return [line.strip(" -•\t") for line in self.tr("flow", lang).splitlines() if line.strip()]
