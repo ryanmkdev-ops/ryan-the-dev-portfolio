@@ -1,0 +1,17 @@
+{% load rtd %}
+<article class="prow{% if forloop.counter|divisibleby:2 %} prow--flip{% endif %}{% if p.status == 'soon' %} prow--soon{% endif %}">
+  <a class="prow__shot" href="{{ p.get_absolute_url }}" style="view-transition-name: shot-{{ p.slug }}" aria-label="{% t 'case_read' %}: {{ p.title }}">
+    <span class="browser__bar" aria-hidden="true"><i></i><i></i><i></i>{% if p.url %}<em>{{ p.url|cut:"https://"|cut:"/" }}</em>{% endif %}</span>
+    {% if p.screenshot_long %}<img class="browser__img browser__img--scroll" src="{{ p.screenshot_long.url }}" alt="{{ p.title }}: {% tr p 'kind' %}" loading="lazy">
+    {% elif p.image %}<img class="browser__img" src="{{ p.image.url }}" alt="{{ p.title }}: {% tr p 'kind' %}" loading="lazy">
+    {% else %}<span class="browser__soon"><b>{% t 'soon' %}</b><i></i><i></i><i></i></span>{% endif %}
+  </a>
+  <div class="prow__body">
+    <p class="prow__meta">{% include "partials/flag.html" with code=p.country|upper %}<span>{% if p.client_en %}{% tr p 'client' %}{% else %}{% tr p 'kind' %}{% endif %}{% if p.year %} · {{ p.year }}{% endif %}</span>
+      <span class="pill {% if p.status == 'soon' %}pill--muted{% else %}pill--live{% endif %}">{% if p.status == 'soon' %}{% t 'soon' %}{% else %}{% t 'live' %}{% endif %}</span></p>
+    <h3 class="prow__title"><a href="{{ p.get_absolute_url }}">{{ p.title }}</a></h3>
+    <p class="prow__text">{% tr p 'summary' %}</p>
+    <ul class="tags">{% for tag in p.tag_list %}<li>{{ tag }}</li>{% endfor %}</ul>
+    <a class="link-arrow" href="{{ p.get_absolute_url }}">{% t 'case_read' %} <span aria-hidden="true">→</span></a>
+  </div>
+</article>

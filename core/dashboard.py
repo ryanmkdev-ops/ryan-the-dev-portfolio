@@ -3,6 +3,8 @@ from datetime import timedelta
 from functools import wraps
 
 from django import forms
+from django.conf import settings
+from django.core.cache import cache
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.forms import AuthenticationForm
@@ -14,7 +16,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .models import (
-    FAQ, DailyVisit, Message, ProcessStep, Project, Service, SiteSettings, Skill, Stat,
+    FAQ, DailyVisit, Message, ProcessStep, Project, ProjectFeature, Service, SiteSettings, Skill, Stat,
     Testimonial, TestimonialInvite,
 )
 
@@ -44,9 +46,15 @@ def model_form(model_cls, field_list):
 # slug: (model, label, singular, fields, columns shown in the list, help text)
 CONTENT = {
     "projects": (Project, "Projects", "project",
-                 ["title", "kind_en", "kind_fr", "summary_en", "summary_fr", "country", "tags", "image", "url", "status", "featured", "order"],
+                 ["title", "kind_en", "kind_fr", "summary_en", "summary_fr", "country", "tags", "image", "url", "status", "featured", "order",
+                  "slug", "client_en", "client_fr", "year", "role_en", "role_fr", "problem_en", "problem_fr",
+                  "flow_en", "flow_fr", "results_en", "results_fr", "screenshot_long", "testimonial"],
                  ["title", "kind_en", "status", "featured"],
-                 "Cards shown on the Home and Work pages. Featured = the big card on top."),
+                 "Projects on the Home and Work pages, each with its own case-study page. Features are edited under Project features."),
+    "project-features": (ProjectFeature, "Project features", "feature",
+                 ["project", "title_en", "title_fr", "text_en", "text_fr", "image", "order"],
+                 ["project", "title_en"],
+                 "The “What I built” blocks on each case study: a title, two sentences and a screenshot."),
     "services": (Service, "Services", "service",
                  ["icon", "title_en", "title_fr", "text_en", "text_fr", "order"],
                  ["title_en", "icon"],
@@ -91,10 +99,39 @@ def _render(request, template, ctx):
 
 # ---------- auth ----------
 
+def _client_ip(request):
+    fwd = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    return (fwd.split(",")[0].strip() if fwd else request.META.get("REMOTE_ADDR", "")) or "unknown"
+
+
 class LoginView(auth_views.LoginView):
+    """The dashboard login. After LOGIN_FAIL_LIMIT wrong passwords from one address it locks for LOGIN_LOCK_SECONDS."""
     template_name = "dashboard/login.html"
     authentication_form = StaffAuthForm
     redirect_authenticated_user = True
+
+    def _key(self):
+        return "login-fails:" + _client_ip(self.request)
+
+    def _locked(self):
+        return cache.get(self._key(), 0) >= settings.LOGIN_FAIL_LIMIT
+
+    def post(self, request, *args, **kwargs):
+        if self._locked():
+            form = self.get_form()
+            form.errors.clear()
+            form.add_error(None, "Too many wrong passwords. Try again in 15 minutes.")
+            return self.render_to_response(self.get_context_data(form=form), status=429)
+        return super().post(request, *args, **kwargs)
+
+    def form_invalid(self, form):
+        key = self._key()
+        cache.set(key, cache.get(key, 0) + 1, settings.LOGIN_LOCK_SECONDS)
+        return super().form_invalid(form)
+
+    def form_valid(self, form):
+        cache.delete(self._key())
+        return super().form_valid(form)
 
     def get_default_redirect_url(self):
         return reverse("dash:home")

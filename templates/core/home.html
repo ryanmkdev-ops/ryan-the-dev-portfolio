@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% load static rtd %}
 {% block title %}Ryan The Dev — {% if lang == 'fr' %}Billetterie, réservation et Mobile Money en Zambie et en RDC{% else %}Ticketing, booking and Mobile Money in Zambia and the DRC{% endif %}{% endblock %}
-{% block head %}<link rel="preload" as="image" href="{% static 'img/setup-exploded-sm.webp' %}">{% endblock %}
 {% block content %}
 
 <section class="hero">
@@ -61,59 +60,17 @@
       </div>
     </div>
   </div>
-  <a href="#assemble" class="hero__scroll"><span>{% t 'scroll' %}</span><i></i></a>
-</section>
-
-<section class="assemble" id="assemble" data-assemble>
-  <div class="assemble__sticky">
-    <picture class="assemble__img assemble__img--exploded">
-      <source media="(min-width: 900px)" srcset="{% static 'img/setup-exploded.webp' %}">
-      <img src="{% static 'img/setup-exploded-sm.webp' %}" alt="" width="1800" height="1005">
-    </picture>
-    <picture class="assemble__img assemble__img--built">
-      <source media="(min-width: 900px)" srcset="{% static 'img/setup-assembled.webp' %}">
-      <img src="{% static 'img/setup-assembled-sm.webp' %}" alt="" width="1800" height="1005" loading="lazy">
-    </picture>
-    <div class="assemble__shade"></div>
-    <div class="wrap assemble__copy">
-      <p class="kicker kicker--light">{% t 'build_kicker' %}</p>
-      <div class="assemble__lines">
-        <p class="assemble__line is-active">{% t 'build_1' %}</p>
-        <p class="assemble__line">{% t 'build_2' %}</p>
-        <p class="assemble__line">{% t 'build_3' %}</p>
-      </div>
-      <div class="assemble__progress"><span></span></div>
-    </div>
-  </div>
-</section>
-
-{% if stats %}
-<section class="stats">
-  <div class="wrap stats__grid">
-    {% for s in stats %}
-      <div class="stat reveal"><strong data-countup>{{ s.value }}</strong><span>{% tr s 'label' %}</span></div>
-    {% endfor %}
-  </div>
-</section>
-{% endif %}
-
-<section class="marquee" aria-hidden="true">
-  <div class="marquee__track" data-marquee>
-    {% for i in "12" %}<div class="marquee__group">
-      <span>Django</span><i>✦</i><span>React</span><i>✦</i><span>Flutter</span><i>✦</i><span>Mobile Money</span><i>✦</i><span>FastAPI</span><i>✦</i><span>PostgreSQL</span><i>✦</i><span>{% if lang == 'fr' %}Billetterie{% else %}Ticketing{% endif %}</span><i>✦</i><span>Visa</span><i>✦</i><span>Figma</span><i>✦</i>
-    </div>{% endfor %}
-  </div>
 </section>
 
 <section class="section">
   <div class="wrap">
     <header class="section__head">
-      <p class="kicker"><span class="num">01</span>{% t 'work_kicker' %}</p>
+      <p class="kicker">{% t 'work_kicker' %}</p>
       <h2 class="h2 split split--scroll">{% t 'work_title' %}</h2>
       <a href="{% url 'projects' %}" class="link-arrow">{% t 'nav_projects' %} <span aria-hidden="true">→</span></a>
     </header>
-    <div class="pgrid">
-      {% for p in projects %}{% include "partials/project_card.html" %}{% endfor %}
+    <div class="prows">
+      {% for p in projects %}{% include "partials/project_row.html" %}{% endfor %}
     </div>
   </div>
 </section>
@@ -121,7 +78,7 @@
 <section class="section section--alt">
   <div class="wrap">
     <header class="section__head">
-      <p class="kicker"><span class="num">02</span>{% t 'services_kicker' %}</p>
+      <p class="kicker">{% t 'services_kicker' %}</p>
       <h2 class="h2 split split--scroll">{% t 'services_title' %}</h2>
       <a href="{% url 'services' %}" class="link-arrow">{% t 'nav_services' %} <span aria-hidden="true">→</span></a>
     </header>
@@ -140,7 +97,7 @@
 <section class="section">
   <div class="wrap">
     <header class="section__head">
-      <p class="kicker"><span class="num">03</span>{% t 'process_kicker' %}</p>
+      <p class="kicker">{% t 'process_kicker' %}</p>
       <h2 class="h2 split split--scroll">{% t 'process_title' %}</h2>
     </header>
     <ol class="steps">
@@ -155,7 +112,7 @@
 <section class="section section--alt">
   <div class="wrap">
     <header class="section__head">
-      <p class="kicker"><span class="num">04</span>{% t 'testi_kicker' %}</p>
+      <p class="kicker">{% t 'testi_kicker' %}</p>
     </header>
     <div class="tgrid">
       {% for q in testimonials %}

@@ -4,7 +4,7 @@
 {% block content %}
 <section class="page-hero">
   <div class="wrap">
-    <p class="kicker"><span class="num">02</span>{% t 'services_kicker' %}</p>
+    <p class="kicker">{% t 'services_kicker' %}</p>
     <h1 class="h1 split">{% t 'services_title' %}</h1>
     <p class="lead">{% t 'services_sub' %}</p>
   </div>
@@ -29,7 +29,7 @@
 <section class="section section--alt">
   <div class="wrap">
     <header class="section__head">
-      <p class="kicker"><span class="num">03</span>{% t 'process_kicker' %}</p>
+      <p class="kicker">{% t 'process_kicker' %}</p>
       <h2 class="h2 split split--scroll">{% t 'process_title' %}</h2>
     </header>
     <ol class="steps">
@@ -43,7 +43,7 @@
 <section class="section">
   <div class="wrap two-col">
     <div>
-      <p class="kicker"><span class="num">04</span>{% t 'stack_title' %}</p>
+      <p class="kicker">{% t 'stack_title' %}</p>
       <div class="stack">
         {% for key, names in groups %}{% if names %}
         <div class="stack__group reveal">
@@ -54,7 +54,7 @@
       </div>
     </div>
     <aside class="note reveal">
-      <p class="kicker"><span class="num">05</span>{% t 'support_title' %}</p>
+      <p class="kicker">{% t 'support_title' %}</p>
       <p>{% t 'support_text' %}</p>
     </aside>
   </div>

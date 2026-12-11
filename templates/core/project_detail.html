@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load rtd %}
+{% block title %}{{ p.title }} — Ryan The Dev{% endblock %}
+{% block description %}{% tr p 'summary' %}{% endblock %}
+{% block content %}
+<section class="case-hero">
+  <div class="wrap">
+    <a class="case-back link-arrow" href="{% url 'projects' %}"><span aria-hidden="true">←</span> {% t 'case_all' %}</a>
+    <p class="kicker">{% include "partials/flag.html" with code=p.country|upper %} {% tr p 'kind' %}</p>
+    <h1 class="h1 case-hero__title split">{{ p.title }}</h1>
+    <p class="lead">{% tr p 'summary' %}</p>
+    <dl class="case-facts">
+      {% if p.client_en %}<div><dt>{% t 'case_client' %}</dt><dd>{% tr p 'client' %}</dd></div>{% endif %}
+      {% if p.year %}<div><dt>{% t 'case_year' %}</dt><dd>{{ p.year }}</dd></div>{% endif %}
+      {% if p.role_en %}<div><dt>{% t 'case_role' %}</dt><dd>{% tr p 'role' %}</dd></div>{% endif %}
+      <div><dt>{% t 'case_stack' %}</dt><dd>{{ p.tags }}</dd></div>
+    </dl>
+    {% if p.url and p.status == 'live' %}<a class="btn btn--primary" href="{{ p.url }}" target="_blank" rel="noopener">{% t 'case_live' %} <span aria-hidden="true">↗</span></a>{% endif %}
+    {% if p.status == 'soon' %}<p class="case-note">{% t 'case_inprogress' %}</p>{% endif %}
+  </div>
+  {% if p.screenshot_long or p.image %}
+  <div class="wrap">
+    <div class="case-shot" style="view-transition-name: shot-{{ p.slug }}">
+      <span class="browser__bar" aria-hidden="true"><i></i><i></i><i></i>{% if p.url %}<em>{{ p.url|cut:"https://"|cut:"/" }}</em>{% endif %}</span>
+      {% if p.screenshot_long %}<img class="browser__img browser__img--scroll" src="{{ p.screenshot_long.url }}" alt="{{ p.title }}">
+      {% else %}<img class="browser__img" src="{{ p.image.url }}" alt="{{ p.title }}">{% endif %}
+      {% if p.screenshot_long %}<span class="case-shot__hint" aria-hidden="true">{% t 'case_hover' %}</span>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<div class="wrap case-body">
+  <aside class="case-nav" aria-label="{% t 'case_onpage' %}">
+    <p class="kicker">{% t 'case_onpage' %}</p>
+    <ol>
+      {% if p.problem_en %}<li><a href="#problem">{% t 'case_problem' %}</a></li>{% endif %}
+      {% if features %}<li><a href="#built">{% t 'case_built' %}</a></li>{% endif %}
+      {% if steps %}<li><a href="#how">{% t 'case_how' %}</a></li>{% endif %}
+      {% if p.results_en or p.testimonial %}<li><a href="#results">{% t 'case_results' %}</a></li>{% endif %}
+    </ol>
+  </aside>
+  <div class="case-main">
+    {% if p.problem_en %}
+    <section class="case-sec" id="problem" data-spy>
+      <h2 class="h2">{% t 'case_problem' %}</h2>
+      <p class="case-problem">{% tr p 'problem' %}</p>
+    </section>
+    {% endif %}
+
+    {% if features %}
+    <section class="case-sec" id="built" data-spy>
+      <h2 class="h2">{% t 'case_built' %}</h2>
+      <div class="features">
+        {% for f in features %}
+        <article class="feature{% if f.image %} feature--img{% endif %}{% if f.image.height > f.image.width %} feature--tall{% endif %}">
+          <div class="feature__text">
+            <span class="feature__n">{{ forloop.counter|stringformat:"02d" }}</span>
+            <h3>{% tr f 'title' %}</h3>
+            <p>{% tr f 'text' %}</p>
+          </div>
+          {% if f.image %}<figure class="feature__img"><img src="{{ f.image.url }}" alt="{% tr f 'title' %}" loading="lazy" width="{{ f.image.width }}" height="{{ f.image.height }}"></figure>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if steps %}
+    <section class="case-sec" id="how" data-spy>
+      <h2 class="h2">{% t 'case_how' %}</h2>
+      <ol class="flow" data-flow>
+        {% for s in steps %}<li class="flow__step"><span class="flow__dot" aria-hidden="true">{{ forloop.counter }}</span><p>{{ s }}</p></li>{% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+
+    {% if p.results_en or p.testimonial %}
+    <section class="case-sec" id="results" data-spy>
+      <h2 class="h2">{% t 'case_results' %}</h2>
+      {% if p.results_en %}<div class="prose">{% tr p 'results' as res %}{{ res|linebreaks }}</div>{% endif %}
+      {% if p.testimonial and p.testimonial.approved %}
+      <figure class="case-quote"><blockquote>“{{ p.testimonial.quote }}”</blockquote>
+        <figcaption><strong>{{ p.testimonial.name }}</strong>{% if p.testimonial.role %} · {{ p.testimonial.role }}{% endif %}</figcaption></figure>
+      {% endif %}
+    </section>
+    {% endif %}
+  </div>
+</div>
+
+{% if next %}
+<section class="case-next">
+  <div class="wrap">
+    <a class="case-next__link" href="{{ next.get_absolute_url }}">
+      <span class="kicker">{% t 'case_next' %}</span>
+      <span class="case-next__title">{{ next.title }} <span aria-hidden="true">→</span></span>
+    </a>
+  </div>
+</section>
+{% endif %}
+{% include "partials/cta.html" %}
+{% endblock %}

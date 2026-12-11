@@ -35,6 +35,16 @@ def projects(request):
     return render(request, "core/projects.html", {"page": "projects", "projects": Project.objects.all()})
 
 
+def project_detail(request, slug):
+    p = get_object_or_404(Project, slug=slug)
+    items = list(Project.objects.all())
+    nxt = items[(items.index(p) + 1) % len(items)] if len(items) > 1 else None
+    return render(request, "core/project_detail.html", {
+        "page": "projects", "p": p, "next": nxt,
+        "features": p.features.all(), "steps": p.flow_steps(_lang(request)),
+    })
+
+
 def services(request):
     skills = {}
     for s in Skill.objects.all():
@@ -98,7 +108,7 @@ def testimonial(request, token):
         item.save()
         invite.used = True
         invite.save(update_fields=["used"])
-        _alert(f"[Portfolio] New testimonial from {item.name}", f"{item.quote}\n\nApprove it in your dashboard: /dashboard/testimonials/")
+        _alert(f"[Portfolio] New testimonial from {item.name}", f"{item.quote}\n\nApprove it in your dashboard: {request.build_absolute_uri(reverse('dash:testimonials'))}")
         messages.success(request, t("t_done", lang))
         return render(request, "core/testimonial.html", {"done": True})
     return render(request, "core/testimonial.html", {"form": form})
@@ -106,7 +116,7 @@ def testimonial(request, token):
 
 @require_GET
 def robots(request):
-    lines = ["User-agent: *", "Disallow: /admin/", "Disallow: /dashboard/", "Disallow: /django-admin/", "Disallow: /t/", f"Sitemap: {request.build_absolute_uri('/sitemap.xml')}"]
+    lines = ["User-agent: *", "Disallow: /t/", f"Sitemap: {request.build_absolute_uri('/sitemap.xml')}"]
     return HttpResponse("\n".join(lines), content_type="text/plain")
 
 

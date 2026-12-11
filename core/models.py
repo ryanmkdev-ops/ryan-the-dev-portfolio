@@ -109,12 +109,40 @@ class Project(Bilingual):
     status = models.CharField(max_length=4, choices=STATUS, default="live")
     featured = models.BooleanField(default=False)
     order = models.PositiveIntegerField(default=0)
+    # case study
+    slug = models.SlugField(max_length=80, blank=True, help_text="The page address: /work/<slug>/. Filled from the title if empty.")
+    client_en = models.CharField("Client (EN)", max_length=120, blank=True, help_text="e.g. A church in Likasi, DRC")
+    client_fr = models.CharField("Client (FR)", max_length=120, blank=True)
+    year = models.PositiveSmallIntegerField(null=True, blank=True)
+    role_en = models.CharField("My role (EN)", max_length=120, blank=True, help_text="e.g. Design and full-stack development")
+    role_fr = models.CharField("My role (FR)", max_length=120, blank=True)
+    problem_en = models.TextField("The problem (EN)", blank=True)
+    problem_fr = models.TextField("The problem (FR)", blank=True)
+    flow_en = models.TextField("How it works (EN)", blank=True, help_text="One step per line")
+    flow_fr = models.TextField("How it works (FR)", blank=True, help_text="One step per line")
+    results_en = models.TextField("Results (EN)", blank=True, help_text="Only real numbers. Leave empty to hide the section.")
+    results_fr = models.TextField("Results (FR)", blank=True)
+    screenshot_long = models.ImageField(upload_to="projects/", blank=True, help_text="A tall full-page screenshot: it scrolls inside the browser frame on hover")
+    testimonial = models.ForeignKey("Testimonial", null=True, blank=True, on_delete=models.SET_NULL, help_text="An approved testimonial from this client")
 
     class Meta:
         ordering = ["-featured", "order"]
 
     def __str__(self):
         return self.title
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            from django.utils.text import slugify
+            self.slug = slugify(self.title)[:80]
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse("project", args=[self.slug])
+
+    def flow_steps(self, lang):
+        return [line.strip(" -•\t") for line in self.tr("flow", lang).splitlines() if line.strip()]
 
     @property
     def tag_list(self):
@@ -126,6 +154,23 @@ class Project(Bilingual):
         if len(code) != 2:
             return ""
         return "".join(chr(0x1F1E6 + ord(c) - ord("A")) for c in code)
+
+
+class ProjectFeature(Bilingual):
+    project = models.ForeignKey(Project, related_name="features", on_delete=models.CASCADE)
+    title_en = models.CharField(max_length=100)
+    title_fr = models.CharField(max_length=100)
+    text_en = models.TextField()
+    text_fr = models.TextField()
+    image = models.ImageField(upload_to="projects/features/", blank=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["project", "order"]
+        verbose_name = "Project feature"
+
+    def __str__(self):
+        return f"{self.project.title}: {self.title_en}"
 
 
 class FAQ(Bilingual):

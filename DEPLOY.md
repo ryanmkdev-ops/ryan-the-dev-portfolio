@@ -8,10 +8,10 @@ source venv/bin/activate
 python manage.py runserver 8010
 ```
 
-Site: http://localhost:8010 · Dashboard: http://localhost:8010/dashboard/
-Your local login is in `.local-admin.txt` (never commit it). The plain Django admin still exists at `/django-admin/` as a backup.
+Site: http://localhost:8010 · Dashboard: a secret address, print it with `python manage.py dashboard_url`
+Your local login is in `.local-admin.txt` (never commit it). `/admin/`, `/dashboard/` and `/django-admin/` are deliberately 404. The plain Django admin backup lives under the secret address at `/<secret>/django/`. After 5 wrong passwords the login locks for 15 minutes. To choose the address yourself, set `DASHBOARD_PATH=...` in `.env`.
 
-## What you can edit in the dashboard (`/dashboard/`)
+## What you can edit in the dashboard
 
 | Section | What it controls |
 | --- | --- |
@@ -73,6 +73,6 @@ Free plan notes: 512 MB disk, the address is `<username>.pythonanywhere.com`, an
 - Code on the server: `/home/ryanthedev/portfolio` · virtualenv: `/home/ryanthedev/portfolio/venv`
 - Update the live site after pushing changes — in a PythonAnywhere Bash console:
   ```bash
-  cd ~/portfolio && git pull && source venv/bin/activate && python manage.py migrate && python manage.py collectstatic --noinput
+  cd ~/portfolio && git pull && source venv/bin/activate && python manage.py migrate && python manage.py case_studies && python manage.py collectstatic --noinput
   ```
   then click **Reload** on the Web tab.

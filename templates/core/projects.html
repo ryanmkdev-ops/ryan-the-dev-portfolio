@@ -4,13 +4,13 @@
 {% block content %}
 <section class="page-hero">
   <div class="wrap">
-    <p class="kicker"><span class="num">01</span>{% t 'work_kicker' %}</p>
+    <p class="kicker">{% t 'work_kicker' %}</p>
     <h1 class="h1 split">{% t 'projects_sub' %}</h1>
   </div>
 </section>
 <section class="section section--tight">
-  <div class="wrap pgrid pgrid--page">
-    {% for p in projects %}{% include "partials/project_card.html" %}{% endfor %}
+  <div class="wrap prows">
+    {% for p in projects %}{% include "partials/project_row.html" %}{% endfor %}
   </div>
 </section>
 {% include "partials/cta.html" %}

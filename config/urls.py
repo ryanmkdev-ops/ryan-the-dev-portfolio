@@ -4,9 +4,16 @@ from django.contrib import admin
 from django.contrib.sitemaps import Sitemap
 from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path, reverse
-from django.views.generic import RedirectView
 
 from core import views
+
+
+class ProjectSitemap(Sitemap):
+    changefreq = "monthly"
+
+    def items(self):
+        from core.models import Project
+        return Project.objects.all()
 
 
 class StaticSitemap(Sitemap):
@@ -26,6 +33,7 @@ admin.site.index_title = "Manage your portfolio"
 urlpatterns = [
     path("", views.home, name="home"),
     path("work/", views.projects, name="projects"),
+    path("work/<slug:slug>/", views.project_detail, name="project"),
     path("services/", views.services, name="services"),
     path("about/", views.about, name="about"),
     path("faq/", views.faq, name="faq"),
@@ -34,10 +42,9 @@ urlpatterns = [
     path("t/<uuid:token>/", views.testimonial, name="testimonial"),
     path("i18n/", include("django.conf.urls.i18n")),
     path("robots.txt", views.robots),
-    path("sitemap.xml", sitemap, {"sitemaps": {"pages": StaticSitemap}}),
-    path("dashboard/", include("core.dash_urls")),
-    path("django-admin/", admin.site.urls),
-    path("admin/", RedirectView.as_view(url="/dashboard/", permanent=False)),
+    path("sitemap.xml", sitemap, {"sitemaps": {"pages": StaticSitemap, "projects": ProjectSitemap}}),
+    path(f"{settings.DASHBOARD_PATH}/django/", admin.site.urls),
+    path(f"{settings.DASHBOARD_PATH}/", include("core.dash_urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 handler404 = "core.views.not_found"

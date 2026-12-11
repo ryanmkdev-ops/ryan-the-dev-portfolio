@@ -97,6 +97,15 @@ MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "dash:login"
 
+# The dashboard lives at a secret address: /admin/, /dashboard/ and /django-admin/ are plain 404s.
+# Set DASHBOARD_PATH in .env to choose it; otherwise it is derived from SECRET_KEY (stable, unguessable).
+# Print it with: python manage.py dashboard_url
+import hashlib as _hashlib
+DASHBOARD_PATH = (os.environ.get("DASHBOARD_PATH") or
+                  "studio-" + _hashlib.sha256(("dash:" + SECRET_KEY).encode()).hexdigest()[:14]).strip("/")
+LOGIN_FAIL_LIMIT = 5          # wrong passwords before the login locks
+LOGIN_LOCK_SECONDS = 15 * 60  # how long it stays locked
+
 # Email alerts (Gmail + app password). Leave EMAIL_HOST_PASSWORD empty to disable.
 EMAIL_BACKEND = (
     "django.core.mail.backends.smtp.EmailBackend"

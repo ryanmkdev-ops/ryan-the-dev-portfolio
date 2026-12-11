@@ -28,7 +28,7 @@
   })();
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="stylesheet" href="{% static 'css/site.css' %}?v=8">
+<link rel="stylesheet" href="{% static 'css/site.css' %}?v=10">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfessionalService","name":"Ryan The Dev","founder":{"@type":"Person","name":"Ryan Monzi Kalonga","jobTitle":"Full-Stack Developer","sameAs":["{{ site.github }}","{{ site.instagram }}","{{ site.tiktok }}"]},"url":"{{ request.scheme }}://{{ request.get_host }}/","email":"{{ site.email }}","telephone":"{{ site.whatsapp }}","areaServed":["Zambia","Democratic Republic of the Congo","Lusaka","Kitwe","Ndola","Lubumbashi","Likasi","Kinshasa"],"availableLanguage":["English","French"],"knowsAbout":["Django","React","Flutter","FastAPI","PostgreSQL","Mobile Money integration","Web development","Mobile app development"]}
 </script>
@@ -42,7 +42,6 @@
   <div class="loader__bar"><span></span></div>
 </div>
 
-<div class="progress" aria-hidden="true"><span></span></div>
 <header class="header">
   <div class="header__inner wrap">
     <a href="{% url 'home' %}" class="brand" aria-label="Ryan The Dev — home">
@@ -83,7 +82,6 @@
 </main>
 
 <footer class="footer">
-  <div class="wordmark" aria-hidden="true"><span data-wordmark>Ryan The Dev</span></div>
   <div class="wrap footer__grid">
     <div>
       <a href="{% url 'home' %}" class="brand"><span class="brand__tile">R</span><span class="brand__name">Ryan<span>The</span>Dev</span></a>
@@ -110,7 +108,7 @@
 
 
 
-<script src="{% static 'js/site.js' %}?v=4" defer></script>
+<script src="{% static 'js/site.js' %}?v=5" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>
