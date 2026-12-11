@@ -52,7 +52,7 @@ function init() {
   // pivot at the top of the canvas; the string and the tile hang from it
   const pivot = new THREE.Group();
   scene.add(pivot);
-  const STRING = 1.35, SIZE = 1.6, DEPTH = 0.42;
+  const STRING = 0.95, SIZE = 1.6, DEPTH = 0.42;
 
   const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#111111";
   const stringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(ink), transparent: true, opacity: 0.7 });

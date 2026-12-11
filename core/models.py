@@ -17,8 +17,8 @@ class Bilingual(models.Model):
 
 class SiteSettings(Bilingual):
     available = models.BooleanField("Show 'Available for new projects'", default=True)
-    hero_title_en = models.CharField(max_length=120, default="You bring the idea. I ship the product.")
-    hero_title_fr = models.CharField(max_length=120, default="Vous avez l'idée. Je livre le produit.")
+    hero_title_en = models.CharField(max_length=120, default="Ticketing, booking and Mobile Money for Zambia and the DRC")
+    hero_title_fr = models.CharField(max_length=120, default="Billetterie, réservation et Mobile Money en Zambie et en RDC")
     hero_sub_en = models.TextField(blank=True)
     hero_sub_fr = models.TextField(blank=True)
     about_en = models.TextField(blank=True)

@@ -704,4 +704,88 @@ p { margin: 0; }
 .hero__3d canvas { width: 100%; height: 100%; display: block; pointer-events: auto; cursor: grab; touch-action: pan-y; }
 .hero.logo3d-ready .hero__3d { opacity: 1; }
 .hero.logo3d-ready .hero__rope { display: none; }
-@media (max-width: 900px) { .hero__3d { right: -30px; width: 250px; height: 250px; } }
+@media (max-width: 900px) { .hero__3d { right: -44px; width: 220px; height: 220px; } }
+
+/* =========================================================
+   Hero demo: the church event's door scanner, playable
+   ========================================================= */
+.kicker__avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; background: var(--electric); }
+.hero__visual--demo { display: grid; place-items: center; }
+.hero__visual--demo .hero__panel { inset: 6% 0 0 0; }
+.scanner {
+  position: relative; z-index: 2; width: min(300px, 74%); margin: 16% auto 0 18%;
+  background: #0c0e16; color: #fff; border-radius: 34px; padding: 14px 14px 18px;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 40px 80px -30px rgba(10, 14, 40, .7), inset 0 0 0 6px #171a26;
+  display: grid; gap: 12px;
+}
+.scanner__bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 0; font-size: 13px; font-weight: 600; }
+.scanner__live { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; color: #b8bdd6; }
+.scanner__live i { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; animation: rec 1.6s infinite; }
+@keyframes rec { 50% { opacity: .25; } }
+.scanner__view {
+  position: relative; aspect-ratio: 1 / 1.02; border-radius: 22px; overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 30%, #2a3150, #10131e 70%);
+  display: grid; place-items: center; isolation: isolate;
+}
+.scanner__frame { position: absolute; inset: 18%; transition: transform .5s var(--ease), opacity .3s; }
+.scanner__frame i { position: absolute; width: 22%; height: 22%; border: 3px solid rgba(255,255,255,.9); }
+.scanner__frame i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 10px; }
+.scanner__frame i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 10px; }
+.scanner__frame i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 10px; }
+.scanner__frame i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 10px; }
+.scanner__laser { position: absolute; left: 18%; right: 18%; top: 18%; height: 2px; background: #5b67ff; box-shadow: 0 0 14px 3px rgba(91,103,255,.8); opacity: 0; }
+.scanner__aim, .scanner__reading { position: absolute; bottom: 7%; left: 0; right: 0; text-align: center; font-size: 13px; color: #c3c8de; opacity: 0; transition: opacity .25s; margin: 0; }
+.scanner__result { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 18px; text-align: center; opacity: 0; transform: scale(.96); transition: opacity .3s var(--ease), transform .45s var(--ease); }
+.scanner__result svg { width: 58px; height: 58px; padding: 12px; border-radius: 50%; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 6px; }
+.scanner__result strong { font: 600 22px/1.1 var(--f-display); letter-spacing: -.02em; }
+.scanner__result span { font-size: 13px; color: rgba(255,255,255,.85); line-height: 1.4; }
+.scanner__result--ok { background: linear-gradient(160deg, #149a57, #0b6b3c); }
+.scanner__result--ok svg { background: rgba(255,255,255,.16); }
+.scanner__result--used { background: linear-gradient(160deg, #d33a3a, #8f1f22); }
+.scanner__result--used svg { background: rgba(255,255,255,.16); }
+.scanner__view[data-state="idle"] .scanner__aim { opacity: 1; }
+.scanner__view[data-state="reading"] .scanner__reading { opacity: 1; }
+.scanner__view[data-state="reading"] .scanner__laser { opacity: 1; animation: laser .9s var(--ease-ui, ease) both; }
+.scanner__view[data-state="reading"] .scanner__frame { transform: scale(.94); }
+@keyframes laser { from { top: 18%; } to { top: 82%; } }
+.scanner__view[data-state="ok"] .scanner__result--ok,
+.scanner__view[data-state="used"] .scanner__result--used { opacity: 1; transform: none; }
+.scanner__view[data-state="used"] { animation: shake .4s var(--ease-ui, ease); }
+@keyframes shake { 20% { transform: translateX(-6px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } 100% { transform: none; } }
+.scanner__count { margin: 0; text-align: center; font-size: 13px; color: #b8bdd6; }
+.scanner__count strong { font: 600 15px/1 var(--f-mono); color: #fff; font-variant-numeric: tabular-nums; }
+.scanner__btn { width: 100%; justify-content: center; height: 48px; border-radius: 14px; }
+.scanner__btn:focus-visible { outline-color: #fff; }
+.scanner__hint { margin: 0; min-height: 2.6em; text-align: center; font-size: 13px; line-height: 1.35; color: #c3c8de; }
+
+.ticket {
+  position: absolute; z-index: 3; left: -8%; top: 40%; width: 230px; display: grid; grid-template-columns: 76px 1fr; gap: 12px; align-items: center;
+  background: #fff; color: #111; border-radius: 14px; padding: 12px; box-shadow: 0 24px 50px -24px rgba(17,17,17,.55), 0 0 0 1px rgba(17,17,17,.06);
+  transform: rotate(-4deg); transition: transform .6s var(--ease);
+}
+.ticket::before, .ticket::after { content: ""; position: absolute; left: 92px; width: 14px; height: 14px; border-radius: 50%; background: var(--electric); }
+.ticket::before { top: -7px; } .ticket::after { bottom: -7px; }
+.ticket__qr { width: 76px; height: 76px; display: block; }
+.ticket__qr rect { fill: #111; }
+.ticket__info { display: grid; gap: 2px; min-width: 0; border-left: 1.5px dashed #d6d8e2; padding-left: 12px; }
+.ticket__info span { font-size: 11px; color: #6a7086; }
+.ticket__info strong { font: 600 18px/1.1 var(--f-mono); }
+.ticket__info small { font-size: 11px; color: #4b5064; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ticket__stamp { position: absolute; right: 10px; top: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #149a57; color: #fff; font-size: 14px; font-weight: 700; transform: scale(0); transition: transform .4s var(--ease); }
+.ticket.is-used .ticket__stamp { transform: scale(1); }
+.ticket.is-flash { transform: rotate(-4deg) translateY(-6px) scale(1.02); }
+[data-theme="dark"] .ticket::before, [data-theme="dark"] .ticket::after { background: #2a3150; }
+
+@media (max-width: 900px) {
+  .scanner { margin: 4% auto 0; width: min(280px, 82%); }
+  .ticket { left: 0; top: auto; bottom: 4%; width: 200px; grid-template-columns: 62px 1fr; }
+  .ticket::before, .ticket::after { left: 78px; }
+  .ticket__qr { width: 62px; height: 62px; }
+  .hero__visual--demo { max-height: none; aspect-ratio: auto; padding-bottom: 130px; }
+  .ticket { bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scanner__view[data-state="reading"] .scanner__laser { animation: none; }
+  .scanner__view[data-state="used"] { animation: none; }
+  .scanner__live i { animation: none; }
+}
