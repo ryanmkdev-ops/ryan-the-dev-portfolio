@@ -13,7 +13,7 @@
   <div class="hero__3d" data-logo3d aria-hidden="true"><canvas></canvas></div>
   <div class="wrap hero__grid">
     <div class="hero__copy">
-      <p class="kicker">{% if site.portrait %}<img class="kicker__avatar" src="{{ site.portrait.url }}" alt="" width="28" height="28">{% else %}<span class="kicker__dot"></span>{% endif %}{% t 'hero_kicker' %}</p>
+      <p class="kicker"><span class="kicker__dot"></span>{% t 'hero_kicker' %}</p>
       <h1 class="hero__title split">{% tr site 'hero_title' %}</h1>
       <p class="hero__sub">{% if site.hero_sub_en %}{% tr site 'hero_sub' %}{% else %}{% t 'hero_sub' %}{% endif %}</p>
       <div class="hero__ctas">
@@ -21,43 +21,22 @@
         <a href="{% url 'projects' %}" class="btn btn--ghost">{% t 'cta_work' %}</a>
       </div>
     </div>
-    <div class="hero__visual hero__visual--demo" data-parallax>
+    <div class="hero__visual hero__visual--devices" data-parallax>
       <div class="hero__panel" aria-hidden="true">
         <span class="hero__code">&lt;/&gt;</span>
         <span class="hero__ring"></span>
       </div>
-      <div class="scanner" data-scanner role="group" aria-label="{% t 'demo_label' %}">
-        <div class="scanner__bar"><span>{% t 'demo_scanner' %}</span><span class="scanner__live"><i aria-hidden="true"></i>{% t 'demo_live' %}</span></div>
-        <div class="scanner__view" data-view data-state="ok">
-          <div class="scanner__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <div class="scanner__laser" aria-hidden="true"></div>
-          <p class="scanner__aim">{% t 'demo_aim' %}</p>
-          <p class="scanner__reading">{% t 'demo_reading' %}</p>
-          <div class="scanner__result scanner__result--ok">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-            <strong>{% t 'demo_ok' %}</strong><span><b data-ticket-id>N-0142</b> · {% t 'demo_ok_sub' %}</span>
-          </div>
-          <div class="scanner__result scanner__result--used">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
-            <strong>{% t 'demo_used' %}</strong><span><b data-ticket-id>N-0142</b> · {% t 'demo_used_sub' %} <b data-scan-time>19:42</b></span>
-          </div>
-        </div>
-        <p class="scanner__count"><strong data-inside>128</strong> / 300 {% t 'demo_inside' %}</p>
-        <button class="btn btn--primary scanner__btn" type="button" data-scan hidden
-          data-l-scan="{% t 'demo_scan' %}" data-l-again="{% t 'demo_again' %}" data-l-next="{% t 'demo_next' %}">{% t 'demo_scan' %}</button>
-        <p class="scanner__hint" data-hint aria-live="polite"
-          data-h1="{% t 'demo_hint_1' %}" data-h2="{% t 'demo_hint_2' %}" data-h3="{% t 'demo_hint_3' %}"></p>
-      </div>
-      <div class="ticket" data-ticket aria-hidden="true">
-        <svg class="ticket__qr" viewBox="0 0 25 25" data-qr shape-rendering="crispEdges"></svg>
-        <div class="ticket__info">
-          <span>{% t 'demo_ticket' %}</span>
-          <strong data-ticket-id>N-0142</strong>
-          <small>{% t 'demo_type' %}</small>
-          <small>{% t 'demo_event' %}</small>
-        </div>
-        <span class="ticket__stamp">✓</span>
-      </div>
+      {% if site.portrait %}
+        <img class="hero__portrait" src="{{ site.portrait.url }}" alt="Ryan Monzi Kalonga" width="825" height="1100" fetchpriority="high">
+      {% endif %}
+      <a class="device device--laptop" href="{% url 'project' 'church-ticketing-system' %}" aria-label="{% t 'dev_laptop' %}">
+        <span class="device__screen"><img src="{% static 'seed/case/church-long.webp' %}" alt="" width="1200" height="1232"></span>
+        <span class="device__base" aria-hidden="true"></span>
+      </a>
+      <a class="device device--phone" href="{% url 'project' 'cake-catalogue-and-dashboard' %}" aria-label="{% t 'dev_phone' %}">
+        <span class="device__screen"><img src="{% static 'seed/case/milady-phone-long.webp' %}" alt="" width="390" height="3400"></span>
+      </a>
+      <p class="proof-card"><span class="proof-card__dot" aria-hidden="true"></span><span><strong>{% t 'proof_title' %}</strong>{% t 'proof_sub' %}</span></p>
     </div>
   </div>
 </section>
@@ -130,5 +109,4 @@
 {% include "partials/cta.html" %}
 {% endblock %}
 
-{% block scripts %}<script type="module" src="{% static 'js/logo3d.js' %}?v=3"></script>
-<script src="{% static 'js/scanner.js' %}?v=2" defer></script>{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/logo3d.js' %}?v=3"></script>{% endblock %}

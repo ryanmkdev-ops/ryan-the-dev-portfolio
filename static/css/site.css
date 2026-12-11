@@ -891,3 +891,66 @@ html:not(.js) .flow__step .flow__dot { background: var(--accent); color: #fff; }
   .browser__img--scroll, .prow__shot:hover .browser__img--scroll, .case-shot:hover .browser__img--scroll { transition: none; object-position: 50% 0; }
   .flow::after, .flow__dot, .flow__step p { transition: none; }
 }
+
+/* =========================================================
+   Hero: portrait + real projects on a laptop and a phone
+   ========================================================= */
+.hero__visual--devices { overflow: visible; }
+.hero__visual--devices .hero__portrait { width: 84%; left: 54%; }
+.device { position: absolute; z-index: 3; display: block; text-decoration: none; color: inherit; will-change: transform; }
+.device__screen { position: relative; display: block; overflow: hidden; background: #0e1122; }
+.device__screen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+/* laptop: dark bezel, thin aluminium base */
+.device--laptop { left: -22%; bottom: 7%; width: 64%; animation: float-a 7s ease-in-out infinite; }
+.device--laptop .device__screen { aspect-ratio: 16 / 10; border: 7px solid #12141c; border-bottom-width: 10px; border-radius: 12px 12px 4px 4px; box-shadow: 0 30px 60px -28px rgba(10, 14, 40, .7); }
+.device__base { display: block; height: 11px; margin: 0 -9%; border-radius: 2px 2px 12px 12px; background: linear-gradient(#d9dce5, #9ea3b2); box-shadow: 0 14px 24px -14px rgba(10, 14, 40, .6); position: relative; }
+.device__base::before { content: ""; position: absolute; left: 50%; top: 0; width: 16%; height: 4px; transform: translateX(-50%); border-radius: 0 0 6px 6px; background: #8a8fa0; }
+/* phone: rounded body, a notch */
+.device--phone { right: -8%; bottom: 3%; width: 27%; animation: float-b 8s ease-in-out infinite; }
+.device--phone .device__screen { aspect-ratio: 9 / 19; border: 6px solid #12141c; border-radius: 26px; box-shadow: 0 30px 60px -24px rgba(10, 14, 40, .75); }
+.device--phone .device__screen::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 6px; width: 34%; height: 12px; transform: translateX(-50%); border-radius: 99px; background: #12141c; }
+/* the real pages scroll slowly on the screens */
+.device--laptop .device__screen img { animation: screen-scroll 16s cubic-bezier(.45, .05, .35, 1) 1.5s infinite alternate; }
+.device--phone .device__screen img { animation: screen-scroll 22s cubic-bezier(.45, .05, .35, 1) 3s infinite alternate; }
+@keyframes screen-scroll { 0%, 12% { object-position: 50% 0; } 88%, 100% { object-position: 50% 100%; } }
+@keyframes float-a { 50% { transform: translateY(-8px); } }
+@keyframes float-b { 50% { transform: translateY(-10px); } }
+/* the devices lean a little with the pointer (the hero sets --px / --py) */
+.device--laptop { translate: calc(var(--px, 0) * 14px) calc(var(--py, 0) * 10px); }
+.device--phone { translate: calc(var(--px, 0) * 22px) calc(var(--py, 0) * 14px); }
+@media (hover: hover) and (pointer: fine) {
+  .device { transition: translate .6s var(--ease), filter .3s; }
+  .device:hover { animation-play-state: paused; filter: drop-shadow(0 20px 30px rgba(38, 53, 217, .25)); }
+  .device:hover .device__screen img { animation-play-state: paused; }
+}
+.device:focus-visible { outline: 2px solid var(--electric); outline-offset: 6px; border-radius: 14px; }
+/* one proof card: a real fact */
+.proof-card { position: absolute; z-index: 4; left: -10%; top: 18%; display: flex; gap: 10px; align-items: flex-start; max-width: 230px; margin: 0;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; box-shadow: var(--shadow); font-size: 13.5px; line-height: 1.35; }
+.proof-card strong { display: block; font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.proof-card__dot { flex: none; width: 9px; height: 9px; margin-top: 4px; border-radius: 50%; background: #1f9d55; box-shadow: 0 0 0 0 rgba(31, 157, 85, .5); animation: pulse 2.4s infinite; }
+/* entrance: devices arrive just after the portrait */
+.js .device, .js .proof-card { opacity: 0; }
+.hero.is-in .device--laptop { animation: dev-in .9s var(--ease) .7s both, float-a 7s ease-in-out 1.6s infinite; }
+.hero.is-in .device--phone { animation: dev-in .9s var(--ease) .85s both, float-b 8s ease-in-out 1.75s infinite; }
+.hero.is-in .proof-card { animation: dev-in .7s var(--ease) 1.05s both; }
+@keyframes dev-in { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (max-width: 900px) {
+  .hero__visual--devices { max-width: 360px; margin-bottom: 30px; }
+  .device--laptop { left: -10%; width: 66%; }
+  .device--phone { right: -4%; width: 28%; }
+  .proof-card { left: -4%; top: 10%; max-width: 190px; font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .device, .device__screen img, .proof-card__dot { animation: none !important; }
+  .js .device, .js .proof-card { opacity: 1; }
+}
+/* the longer specialised headline: smaller so the buttons stay on the first screen */
+.hero__title { font-size: clamp(42px, 5.6vw, 84px); max-width: 13ch; }
+@media (max-width: 900px) {
+  .device--laptop { left: -3%; width: 63%; }
+  .device--phone { right: -2%; width: 27%; }
+  .proof-card { left: 0; }
+}
+/* the hanging R sits past the panel's top-right corner, clear of the face */
+@media (min-width: 901px) { .hero__3d { right: max(-110px, calc(max(0px, (100vw - var(--max)) / 2) + var(--gutter) - 220px)); } }
