@@ -1,7 +1,13 @@
 // Glass laptop — Three.js. Desktop + WebGL only; phones keep the light CSS version.
-import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+// three.js is fetched only when this laptop is about to draw (desktop, WebGL, section near the screen)
+let THREE, RoundedBoxGeometry, RoomEnvironment;
+async function loadThree() {
+  [THREE, { RoundedBoxGeometry }, { RoomEnvironment }] = await Promise.all([
+    import("three"),
+    import("three/addons/geometries/RoundedBoxGeometry.js"),
+    import("three/addons/environments/RoomEnvironment.js"),
+  ]);
+}
 
 const section = document.querySelector("[data-laptop-section]");
 const canvas = section && section.querySelector(".laptop-canvas");
@@ -15,7 +21,7 @@ function hasWebGL() {
 
 if (canvas && wide && hasWebGL()) {
   const io = new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting) { io.disconnect(); init(); }
+    if (entries[0].isIntersecting) { io.disconnect(); loadThree().then(init).catch(() => {}); }
   }, { rootMargin: "300px" });
   io.observe(section);
 }

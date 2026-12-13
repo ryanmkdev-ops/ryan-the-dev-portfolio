@@ -21,8 +21,11 @@ def _alert(subject, body):
 
 
 def home(request):
+    church = Project.objects.filter(slug="church-ticketing-system").first()
     return render(request, "core/home.html", {
         "page": "home",
+        # the hero laptop reuses the uploaded screenshot, so the browser downloads it once
+        "church_shot": church.screenshot_long.url if church and church.screenshot_long else "",
         "projects": Project.objects.all()[:3],
         "services": Service.objects.all(),
         "steps": ProcessStep.objects.all(),

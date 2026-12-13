@@ -2,7 +2,8 @@
 <article class="prow{% if forloop.counter|divisibleby:2 %} prow--flip{% endif %}{% if p.status == 'soon' %} prow--soon{% endif %}">
   <a class="prow__shot" href="{{ p.get_absolute_url }}" style="view-transition-name: shot-{{ p.slug }}" aria-label="{% t 'case_read' %}: {{ p.title }}">
     <span class="browser__bar" aria-hidden="true"><i></i><i></i><i></i>{% if p.url %}<em>{{ p.url|cut:"https://"|cut:"/" }}</em>{% endif %}</span>
-    {% if p.screenshot_long %}<img class="browser__img browser__img--scroll" src="{{ p.screenshot_long.url }}" alt="{{ p.title }}: {% tr p 'kind' %}" loading="lazy">
+    {% if p.screenshot_long and p.image %}<picture><source media="(hover: hover) and (pointer: fine)" srcset="{{ p.screenshot_long.url }}"><img class="browser__img browser__img--scroll" src="{{ p.image.url }}" alt="{{ p.title }}: {% tr p 'kind' %}" loading="lazy" decoding="async"></picture>
+    {% elif p.screenshot_long %}<img class="browser__img browser__img--scroll" src="{{ p.screenshot_long.url }}" alt="{{ p.title }}: {% tr p 'kind' %}" loading="lazy">
     {% elif p.image %}<img class="browser__img" src="{{ p.image.url }}" alt="{{ p.title }}: {% tr p 'kind' %}" loading="lazy">
     {% else %}<span class="browser__soon"><b>{% t 'soon' %}</b><i></i><i></i><i></i></span>{% endif %}
   </a>

@@ -704,7 +704,7 @@ p { margin: 0; }
 .hero__3d canvas { width: 100%; height: 100%; display: block; pointer-events: auto; cursor: grab; touch-action: pan-y; }
 .hero.logo3d-ready .hero__3d { opacity: 1; }
 .hero.logo3d-ready .hero__rope { display: none; }
-@media (max-width: 900px) { .hero__3d { right: -44px; width: 220px; height: 220px; } }
+@media (max-width: 900px) { .hero__3d { right: -30px; width: 220px; height: 220px; } }
 
 /* =========================================================
    Hero demo: the church event's door scanner, playable
@@ -954,3 +954,17 @@ html:not(.js) .flow__step .flow__dot { background: var(--accent); color: #fff; }
 }
 /* the hanging R sits past the panel's top-right corner, clear of the face */
 @media (min-width: 901px) { .hero__3d { right: max(-110px, calc(max(0px, (100vw - var(--max)) / 2) + var(--gutter) - 220px)); } }
+
+/* touch screens: every control gets a 44px tap area (looks the same, easier to hit) */
+@media (pointer: coarse), (max-width: 900px) {
+  .lang button { min-width: 40px; min-height: 40px; }
+  .lang { padding: 2px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .brand { min-height: 44px; }
+  .link-arrow, .case-back { min-height: 44px; }
+  .footer__nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .footer__social a, .direct__social a { width: 44px; height: 44px; }
+  .footer__base a { display: inline-flex; align-items: center; min-height: 44px; }
+  .prow__title a { display: inline; padding: 6px 0; }
+  .header__tools { gap: 6px; }
+}

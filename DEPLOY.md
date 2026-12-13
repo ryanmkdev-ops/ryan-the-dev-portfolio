@@ -73,6 +73,11 @@ Free plan notes: 512 MB disk, the address is `<username>.pythonanywhere.com`, an
 - Code on the server: `/home/ryanthedev/portfolio` · virtualenv: `/home/ryanthedev/portfolio/venv`
 - Update the live site after pushing changes — in a PythonAnywhere Bash console:
   ```bash
-  cd ~/portfolio && git pull && source venv/bin/activate && python manage.py migrate && python manage.py case_studies && python manage.py collectstatic --noinput
+  cd ~/portfolio && git pull && source venv/bin/activate && python manage.py migrate && python manage.py case_studies && python manage.py optimize_images && python manage.py collectstatic --noinput
   ```
   then click **Reload** on the Web tab.
+
+
+## Images
+
+After uploading big photos or screenshots in the dashboard, run `python manage.py optimize_images` on the server: it resizes and recompresses them for phones and slow mobile data.

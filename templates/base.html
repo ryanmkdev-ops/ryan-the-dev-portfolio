@@ -16,7 +16,8 @@
 <link rel="icon" href="{% static 'img/logo.svg' %}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
 <script>
   (function () {
     var d = document.documentElement, t = null;
@@ -28,7 +29,7 @@
   })();
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="stylesheet" href="{% static 'css/site.css' %}?v=15">
+<link rel="stylesheet" href="{% static 'css/site.css' %}?v=17">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfessionalService","name":"Ryan The Dev","founder":{"@type":"Person","name":"Ryan Monzi Kalonga","jobTitle":"Full-Stack Developer","sameAs":["{{ site.github }}","{{ site.instagram }}","{{ site.tiktok }}"]},"url":"{{ request.scheme }}://{{ request.get_host }}/","email":"{{ site.email }}","telephone":"{{ site.whatsapp }}","areaServed":["Zambia","Democratic Republic of the Congo","Lusaka","Kitwe","Ndola","Lubumbashi","Likasi","Kinshasa"],"availableLanguage":["English","French"],"knowsAbout":["Django","React","Flutter","FastAPI","PostgreSQL","Mobile Money integration","Web development","Mobile app development"]}
 </script>

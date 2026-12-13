@@ -30,11 +30,11 @@
         <img class="hero__portrait" src="{{ site.portrait.url }}" alt="Ryan Monzi Kalonga" width="825" height="1100" fetchpriority="high">
       {% endif %}
       <a class="device device--laptop" href="{% url 'project' 'church-ticketing-system' %}" aria-label="{% t 'dev_laptop' %}">
-        <span class="device__screen"><img src="{% static 'seed/case/church-long.webp' %}" alt="" width="1200" height="1232"></span>
+        <span class="device__screen"><img src="{% if church_shot %}{{ church_shot }}{% else %}{% static 'seed/case/church-long.webp' %}{% endif %}" alt="" width="900" height="924" decoding="async"></span>
         <span class="device__base" aria-hidden="true"></span>
       </a>
       <a class="device device--phone" href="{% url 'project' 'cake-catalogue-and-dashboard' %}" aria-label="{% t 'dev_phone' %}">
-        <span class="device__screen"><img src="{% static 'seed/case/milady-phone-long.webp' %}" alt="" width="390" height="3400"></span>
+        <span class="device__screen"><img src="{% static 'seed/case/milady-phone-long.webp' %}" alt="" width="390" height="2600" decoding="async"></span>
       </a>
       <p class="proof-card"><span class="proof-card__dot" aria-hidden="true"></span><span><strong>{% t 'proof_title' %}</strong>{% t 'proof_sub' %}</span></p>
     </div>
@@ -109,4 +109,4 @@
 {% include "partials/cta.html" %}
 {% endblock %}
 
-{% block scripts %}<script type="module" src="{% static 'js/logo3d.js' %}?v=3"></script>{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'js/logo3d.js' %}?v=5"></script>{% endblock %}

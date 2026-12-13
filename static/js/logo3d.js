@@ -2,10 +2,20 @@
 // It swings like a pendulum, turns slowly to show both faces, leans toward the pointer,
 // and can be grabbed and thrown. Phones render it at a lower resolution.
 // Without WebGL the flat CSS tile (.hero__rope) stays; under reduced motion it rests still.
-import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
+// three.js is fetched after the page has loaded (and the browser is idle), so it never delays first paint
+let THREE, RoundedBoxGeometry, RoomEnvironment, SVGLoader;
+async function loadThree() {
+  [THREE, { RoundedBoxGeometry }, { RoomEnvironment }, { SVGLoader }] = await Promise.all([
+    import("three"),
+    import("three/addons/geometries/RoundedBoxGeometry.js"),
+    import("three/addons/environments/RoomEnvironment.js"),
+    import("three/addons/loaders/SVGLoader.js"),
+  ]);
+}
+function whenSettled(fn) {
+  const go = () => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 600));
+  if (document.readyState === "complete") go(); else addEventListener("load", go, { once: true });
+}
 
 const host = document.querySelector("[data-logo3d]");
 const hero = document.querySelector(".hero");
@@ -21,7 +31,8 @@ function webgl() {
   catch (e) { return false; }
 }
 
-if (host && hero && webgl()) init();
+const slowData = (() => { const c = navigator.connection; return !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))); })();
+if (host && hero && webgl() && !slowData) whenSettled(() => loadThree().then(init).catch(() => {}));
 
 function letterR(material, depth) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="${R_PATH}"/></svg>`;
