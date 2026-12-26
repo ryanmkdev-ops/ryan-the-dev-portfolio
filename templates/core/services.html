@@ -1,63 +1,18 @@
 {% extends "base.html" %}
-{% load rtd %}
-{% block title %}{% t 'nav_services' %} — Ryan The Dev{% endblock %}
+{% load static rtd %}
+{% block title %}{% t 'nav_services' %} | Ryan the dev{% endblock %}
 {% block content %}
-<section class="page-hero">
-  <div class="wrap">
-    <p class="kicker">{% t 'services_kicker' %}</p>
-    <h1 class="h1 split">{% t 'services_title' %}</h1>
-    <p class="lead">{% t 'services_sub' %}</p>
-  </div>
-</section>
-
-<section class="section section--tight">
-  <div class="wrap slist">
-    {% for s in services %}
-    <article class="srow reveal">
-      <span class="srow__n">0{{ forloop.counter }}</span>
-      {% include "partials/service_icon.html" with icon=s.icon %}
-      <div>
-        <h2>{% tr s 'title' %}</h2>
-        <p>{% tr s 'text' %}</p>
-      </div>
-      <a href="{% url 'contact' %}" class="srow__quote">{% t 'on_quote' %} <span aria-hidden="true">→</span></a>
-    </article>
-    {% endfor %}
-  </div>
-</section>
-
-<section class="section section--alt">
-  <div class="wrap">
-    <header class="section__head">
-      <p class="kicker">{% t 'process_kicker' %}</p>
-      <h2 class="h2 split split--scroll">{% t 'process_title' %}</h2>
-    </header>
-    <ol class="steps">
-      {% for st in steps %}
-      <li class="step reveal"><span class="step__n">0{{ forloop.counter }}</span><h3>{% tr st 'title' %}</h3><p>{% tr st 'text' %}</p></li>
+<section class="pad" data-pad>
+  <div class="pad__pin">
+    <canvas class="stage" aria-hidden="true"></canvas>
+    <div class="wrap pad__head"><h1 class="h1">{% t 'home_services' %}</h1><p class="lead">{% t 'services_sub' %}</p></div>
+    <div class="pad__keys" aria-hidden="true"></div>
+    <ul class="wrap slist">
+      {% for s in services %}
+      <li data-icon="{{ s.icon }}"><a class="srow" href="{% url 'contact' %}?service={{ s.icon }}"><h2>{% tr s 'title' %}</h2><p class="srow__was">{% svc s 'was' %}.</p><p>{% tr s 'text' %}</p><span class="cap" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 6v8H6M10 10l-4 4 4 4"/></svg></span></a></li>
       {% endfor %}
-    </ol>
+    </ul>
   </div>
 </section>
-
-<section class="section">
-  <div class="wrap two-col">
-    <div>
-      <p class="kicker">{% t 'stack_title' %}</p>
-      <div class="stack">
-        {% for key, names in groups %}{% if names %}
-        <div class="stack__group reveal">
-          <h3>{% if key == 'front' %}{% t 'g_front' %}{% elif key == 'back' %}{% t 'g_back' %}{% elif key == 'mobile' %}{% t 'g_mobile' %}{% else %}{% t 'g_tools' %}{% endif %}</h3>
-          <ul class="tags tags--lg">{% for n in names %}<li>{{ n }}</li>{% endfor %}</ul>
-        </div>
-        {% endif %}{% endfor %}
-      </div>
-    </div>
-    <aside class="note reveal">
-      <p class="kicker">{% t 'support_title' %}</p>
-      <p>{% t 'support_text' %}</p>
-    </aside>
-  </div>
-</section>
-{% include "partials/cta.html" %}
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/scenes.js' %}?v=46" defer></script>{% endblock %}

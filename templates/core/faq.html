@@ -1,22 +1,12 @@
 {% extends "base.html" %}
 {% load rtd %}
-{% block title %}{% t 'faq_title' %} — Ryan The Dev{% endblock %}
+{% block title %}{% t 'faq_title' %} | Ryan the dev{% endblock %}
 {% block content %}
-<section class="page-hero">
-  <div class="wrap">
-    <p class="kicker">{% t 'nav_faq' %}</p>
-    <h1 class="h1 split">{% t 'faq_sub' %}</h1>
-  </div>
-</section>
+<section class="page-hero"><div class="wrap"><h1 class="h1">{% t 'faq_sub' %}</h1></div><div class="pit" data-pile="ask,open,esc,enter,ask" data-size="36" data-from=".45" data-span=".55"></div></section>
 <section class="section section--tight">
-  <div class="wrap faq">
-    {% for f in faqs %}
-    <details class="faq__item reveal"{% if forloop.first %} open{% endif %}>
-      <summary><span class="faq__n">0{{ forloop.counter }}</span><span>{% tr f 'question' %}</span><i aria-hidden="true"></i></summary>
-      <div class="faq__a"><p>{% tr f 'answer' %}</p></div>
-    </details>
-    {% endfor %}
-  </div>
+  <div class="wrap"><div class="faq">
+    {% for f in faqs %}<details{% if forloop.first %} open{% endif %}><summary>{% tr f 'question' %}<span class="cap cap--ask" aria-hidden="true"><i>?</i><svg viewBox="0 0 24 24"><path d="M5.500 12.500l4.500 4.500 8.500-9.500"/></svg></span></summary><p>{% tr f 'answer' %}</p></details>{% endfor %}
+  </div></div>
 </section>
-{% include "partials/cta.html" %}
+{% include "partials/close.html" %}
 {% endblock %}

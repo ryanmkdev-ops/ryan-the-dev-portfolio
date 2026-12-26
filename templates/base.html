@@ -3,93 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Ryan The Dev{% endblock %}</title>
-<meta name="description" content="{% block description %}{% if lang == 'fr' %}Ryan The Dev — développeur full-stack freelance en Zambie et en RDC. Sites web, applications web et mobiles, intégration Mobile Money et Visa, billetterie. Lusaka, Lubumbashi, Likasi, Kinshasa.{% else %}Ryan The Dev — freelance full-stack developer in Zambia and the DRC. Websites, web apps, Flutter mobile apps, Mobile Money and Visa payment integration, ticketing systems. Lusaka, Kitwe, Ndola, Lubumbashi, Kinshasa.{% endif %}{% endblock %}">
-<meta name="theme-color" content="#111111">
+<title>{% block title %}Ryan the dev{% endblock %}</title>
+<meta name="description" content="{% block description %}{% if lang == 'fr' %}Ryan Monzi, développeur freelance. Sites web, applications web et mobiles pour les entreprises, en français ou en anglais.{% else %}Ryan Monzi, freelance developer. Websites, web apps and mobile apps for businesses, in English or in French.{% endif %}{% endblock %}">
+<meta name="theme-color" content="{% block theme_color %}#060d24{% endblock %}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Ryan The Dev">
-<meta property="og:title" content="{% block og_title %}Ryan The Dev — {% t 'hero_kicker' %}{% endblock %}">
+<meta property="og:site_name" content="Ryan the dev">
+<meta property="og:title" content="{% block og_title %}Ryan Monzi | Ryan the dev{% endblock %}">
 <meta property="og:description" content="{% t 'hero_sub' %}">
 {% if site.portrait %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ site.portrait.url }}">{% endif %}
 <meta property="og:locale" content="{% if lang == 'fr' %}fr_FR{% else %}en_US{% endif %}">
 <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
 <link rel="icon" href="{% static 'img/logo.svg' %}" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
+<link rel="preload" href="{% static 'fonts/unbounded-var.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{% static 'fonts/figtree-var.woff2' %}" as="font" type="font/woff2" crossorigin>
 <script>
   (function () {
     var d = document.documentElement, t = null;
     try { t = localStorage.getItem('theme'); } catch (e) {}
-    if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    if (t !== 'light') t = 'dark';
     d.setAttribute('data-theme', t);
-    try { if (sessionStorage.getItem('rtd-loaded')) d.classList.add('no-loader'); } catch (e) {}
     d.classList.add('js');
   })();
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
-<link rel="stylesheet" href="{% static 'css/site.css' %}?v=17">
+<link rel="stylesheet" href="{% static 'css/site.css' %}?v=46">
+<script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".top a, .dock a, .btn, .tlink, .plate a, .srow, .next, .mill__rows a"},"eagerness":"moderate"}]}</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"ProfessionalService","name":"Ryan The Dev","founder":{"@type":"Person","name":"Ryan Monzi Kalonga","jobTitle":"Full-Stack Developer","sameAs":["{{ site.github }}","{{ site.instagram }}","{{ site.tiktok }}"]},"url":"{{ request.scheme }}://{{ request.get_host }}/","email":"{{ site.email }}","telephone":"{{ site.whatsapp }}","areaServed":["Zambia","Democratic Republic of the Congo","Lusaka","Kitwe","Ndola","Lubumbashi","Likasi","Kinshasa"],"availableLanguage":["English","French"],"knowsAbout":["Django","React","Flutter","FastAPI","PostgreSQL","Mobile Money integration","Web development","Mobile app development"]}
+{"@context":"https://schema.org","@type":"ProfessionalService","name":"Ryan the dev","founder":{"@type":"Person","name":"Ryan Monzi Kalonga","alternateName":"Ryan Monzi","jobTitle":"Full-Stack Developer","sameAs":["{{ site.github }}","{{ site.instagram }}","{{ site.tiktok }}"]},"url":"{{ request.scheme }}://{{ request.get_host }}/","email":"{{ site.email }}","telephone":"{{ site.whatsapp }}","areaServed":["Zambia","Democratic Republic of the Congo","Lusaka","Kitwe","Ndola","Lubumbashi","Likasi","Kinshasa"],"availableLanguage":["English","French"],"knowsAbout":["Django","React","Flutter","FastAPI","PostgreSQL","Mobile Money integration","Web development","Mobile app development"]}
 </script>
 {% block head %}{% endblock %}
 </head>
 <body class="page-{{ page|default:'other' }}">
 <a class="skip" href="#main">{% t 'skip' %}</a>
 
-<div class="loader" aria-hidden="true">
-  <div class="loader__tile">R</div>
-  <div class="loader__bar"><span></span></div>
-</div>
-
-<header class="header">
-  <div class="header__inner wrap">
-    <a href="{% url 'home' %}" class="brand" aria-label="Ryan The Dev — home">
-      <span class="brand__tile">R</span>
-      <span class="brand__name">Ryan<span>The</span>Dev</span>
-    </a>
-    <nav class="nav" id="nav" aria-label="Main">
-      <a href="{% url 'projects' %}" {% if page == 'projects' %}aria-current="page"{% endif %}>{% t 'nav_projects' %}</a>
-      <a href="{% url 'services' %}" {% if page == 'services' %}aria-current="page"{% endif %}>{% t 'nav_services' %}</a>
-      <a href="{% url 'about' %}" {% if page == 'about' %}aria-current="page"{% endif %}>{% t 'nav_about' %}</a>
-      <a href="{% url 'faq' %}" {% if page == 'faq' %}aria-current="page"{% endif %}>{% t 'nav_faq' %}</a>
-      <a href="{% url 'contact' %}" class="nav__cta">{% t 'cta_quote' %}</a>
-    </nav>
-    <div class="header__tools">
-      {% if site.available %}<span class="avail" title="{% t 'available' %}"><i></i><span>{% t 'available' %}</span></span>{% endif %}
-      <form action="{% url 'set_language' %}" method="post" class="lang">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <button name="language" value="en" {% if lang == 'en' %}aria-pressed="true"{% endif %}>EN</button>
-        <button name="language" value="fr" {% if lang == 'fr' %}aria-pressed="true"{% endif %}>FR</button>
-      </form>
-      <button class="icon-btn theme-toggle" type="button" aria-label="{% t 'theme' %}">
-        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
-        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-      </button>
-      <button class="icon-btn menu-toggle" type="button" aria-label="{% t 'menu' %}" aria-expanded="false" aria-controls="nav">
-        <span></span><span></span>
-      </button>
-    </div>
+<header class="top">
+  <a href="{% url 'home' %}" class="brand" aria-label="Ryan the dev, {% t 'nav_home' %}">{% include "partials/mark.html" with id="t" %}<span>Ryan the dev</span></a>
+  <nav class="pillnav" aria-label="{% t 'menu' %}">
+    <a href="{% url 'projects' %}" {% if page == 'projects' %}aria-current="page"{% endif %}>{% t 'nav_projects' %}</a>
+    <a href="{% url 'services' %}" {% if page == 'services' %}aria-current="page"{% endif %}>{% t 'nav_services' %}</a>
+    <a href="{% url 'about' %}" {% if page == 'about' %}aria-current="page"{% endif %}>{% t 'nav_about' %}</a>
+    <a href="{% url 'contact' %}" class="pillnav__cta"{% if page == 'contact' %} aria-current="page"{% endif %}>{% t 'cta_quote' %}</a>
+  </nav>
+  <div class="tools">
+    <form action="{% url 'set_language' %}" method="post" class="lang">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button name="language" value="en" aria-label="English" {% if lang == 'en' %}aria-pressed="true"{% endif %}>EN</button>
+      <button name="language" value="fr" aria-label="Français" {% if lang == 'fr' %}aria-pressed="true"{% endif %}>FR</button>
+    </form>
+    <button class="theme-toggle" type="button" aria-label="{% t 'theme' %}">
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
   </div>
 </header>
 
 <main id="main">
 {% if messages %}
-  <div class="wrap flash-wrap">{% for m in messages %}<p class="flash" role="status">{{ m }}</p>{% endfor %}</div>
+  <div class="wrap flash-wrap" id="sent">{% for m in messages %}<p class="flash" role="status">{{ m }}</p>{% endfor %}</div>
 {% endif %}
 {% block content %}{% endblock %}
 </main>
 
-<footer class="footer">
-  <div class="wrap footer__grid">
-    <div>
-      <a href="{% url 'home' %}" class="brand"><span class="brand__tile">R</span><span class="brand__name">Ryan<span>The</span>Dev</span></a>
-      <p class="footer__line">{% t 'hero_kicker' %}</p>
-      <p class="footer__areas">Lusaka · Kitwe · Ndola · Lubumbashi · Likasi · Kinshasa · Remote</p>
+<footer class="foot">
+  <div class="wrap foot__grid">
+    <div class="foot__reach">
+      {% if site.email %}<a class="foot__mail" href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}
+      <div class="foot__social">{% include "partials/socials.html" %}</div>
     </div>
-    <nav class="footer__nav" aria-label="Footer">
+    <nav class="foot__nav" aria-label="{% t 'footer_nav' %}">
       <a href="{% url 'projects' %}">{% t 'nav_projects' %}</a>
       <a href="{% url 'services' %}">{% t 'nav_services' %}</a>
       <a href="{% url 'about' %}">{% t 'nav_about' %}</a>
@@ -97,19 +78,21 @@
       <a href="{% url 'contact' %}">{% t 'nav_contact' %}</a>
       <a href="{% url 'privacy' %}">{% t 'privacy' %}</a>
     </nav>
-    <div class="footer__social">
-      {% include "partials/socials.html" %}
-    </div>
   </div>
-  <div class="wrap footer__base">
-    <span>© {% now "Y" %} Ryan The Dev. {% t 'rights' %}</span>
-    {% if site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}
-  </div>
+  <div class="foot__pit" data-pile="esc,open,slash,close,mark,brace,enter" data-line data-size="44" data-from="0" data-span="1"></div>
+  <p class="foot__word" aria-hidden="true">Ryan the dev</p>
+  <p class="wrap foot__base">© {% now "Y" %} Ryan the dev</p>
 </footer>
 
+<nav class="dock" aria-label="{% t 'nav_dock' %}">
+  <a href="{% url 'projects' %}" {% if page == 'projects' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2.5"/><path d="M8 21h8"/></svg>{% t 'nav_projects' %}</a>
+  <a href="{% url 'services' %}" {% if page == 'services' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>{% t 'nav_services' %}</a>
+  <a href="{% url 'about' %}" {% if page == 'about' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>{% t 'nav_about' %}</a>
+  <a href="{% url 'contact' %}" class="dock__cta" {% if page == 'contact' %}aria-current="page"{% endif %}>{% t 'nav_quote' %}</a>
+</nav>
 
-
-<script src="{% static 'js/site.js' %}?v=5" defer></script>
+<script src="{% static 'js/stage.js' %}?v=46" defer></script>
+<script src="{% static 'js/site.js' %}?v=46" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

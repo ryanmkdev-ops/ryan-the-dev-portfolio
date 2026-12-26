@@ -15,6 +15,25 @@ def tr(context, obj, field):
     return obj.tr(field, context.get("lang", "en"))
 
 
+@register.simple_tag(takes_context=True)
+def ptitle(context, project):
+    """Project titles are stored in English only: in French, show the French project type."""
+    return (project.kind_fr or project.title) if context.get("lang") == "fr" else project.title
+
+
+@register.simple_tag(takes_context=True)
+def svc(context, service, part):
+    """The short home-page line for a service ("was": the problem, "fix": what changes). A service added later uses its own text."""
+    key = f"{part}_{service.icon}"
+    line = translate(key, context.get("lang", "en"))
+    return line if line != key else service.tr("text" if part == "fix" else "title", context.get("lang", "en"))
+
+
+@register.filter
+def first_part(value):
+    return str(value).split("|")[0]
+
+
 @register.filter
 def widget_kind(bound_field):
     w = bound_field.field.widget

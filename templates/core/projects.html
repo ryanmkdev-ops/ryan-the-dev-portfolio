@@ -1,17 +1,9 @@
 {% extends "base.html" %}
-{% load rtd %}
-{% block title %}{% t 'projects_title' %} — Ryan The Dev{% endblock %}
+{% load static rtd %}
+{% block title %}{% t 'projects_title' %} | Ryan the dev{% endblock %}
 {% block content %}
-<section class="page-hero">
-  <div class="wrap">
-    <p class="kicker">{% t 'work_kicker' %}</p>
-    <h1 class="h1 split">{% t 'projects_sub' %}</h1>
-  </div>
-</section>
-<section class="section section--tight">
-  <div class="wrap prows">
-    {% for p in projects %}{% include "partials/project_row.html" %}{% endfor %}
-  </div>
-</section>
-{% include "partials/cta.html" %}
+<section class="page-hero"><div class="wrap"><h1 class="h1">{% t 'projects_sub' %}</h1></div><div class="pit" data-pile="brace,mark,semi,enter,slash" data-size="36" data-from=".3" data-span=".7"></div></section>
+<section class="section section--tight"><div class="wrap plates">{% for p in projects %}{% include "partials/project_row.html" %}{% endfor %}</div></section>
+{% include "partials/close.html" %}
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/scenes.js' %}?v=46" defer></script>{% endblock %}

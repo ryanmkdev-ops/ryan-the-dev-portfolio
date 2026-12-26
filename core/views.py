@@ -1,3 +1,4 @@
+import re
 from django.conf import settings
 from django.contrib import messages
 from django.core.mail import send_mail
@@ -7,7 +8,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET
 
 from .forms import CallForm, MessageForm, TestimonialForm
-from .models import FAQ, ProcessStep, Project, Service, Skill, Stat, Testimonial, TestimonialInvite
+from .models import FAQ, Project, Service, SiteSettings, Skill, Testimonial, TestimonialInvite
 from .strings import t
 
 
@@ -20,16 +21,18 @@ def _alert(subject, body):
         send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [settings.ALERT_EMAIL], fail_silently=True)
 
 
+def _portrait_custom():
+    """A portrait uploaded in the dashboard replaces the built-in one ("portrait….webp" is the seed)."""
+    portrait = SiteSettings.load().portrait
+    return bool(portrait) and not re.fullmatch(r"site/portrait(_\w{7})?\.webp", portrait.name)
+
+
 def home(request):
-    church = Project.objects.filter(slug="church-ticketing-system").first()
     return render(request, "core/home.html", {
         "page": "home",
-        # the hero laptop reuses the uploaded screenshot, so the browser downloads it once
-        "church_shot": church.screenshot_long.url if church and church.screenshot_long else "",
-        "projects": Project.objects.all()[:3],
+        "portrait_custom": _portrait_custom(),
+        "projects": Project.objects.all()[:1],
         "services": Service.objects.all(),
-        "steps": ProcessStep.objects.all(),
-        "stats": Stat.objects.all(),
         "testimonials": Testimonial.objects.filter(approved=True)[:6],
     })
 
@@ -49,20 +52,12 @@ def project_detail(request, slug):
 
 
 def services(request):
-    skills = {}
-    for s in Skill.objects.all():
-        skills.setdefault(s.group, []).append(s.name)
-    groups = [(key, skills.get(key, [])) for key, _ in Skill.GROUPS]
-    return render(request, "core/services.html", {
-        "page": "services",
-        "services": Service.objects.all(),
-        "steps": ProcessStep.objects.all(),
-        "groups": groups,
-    })
+    return render(request, "core/services.html", {"page": "services", "services": Service.objects.all()})
 
 
 def about(request):
-    return render(request, "core/about.html", {"page": "about", "stats": Stat.objects.all()})
+    tools = Skill.objects.values_list("name", flat=True)
+    return render(request, "core/about.html", {"page": "about", "portrait_custom": _portrait_custom(), "tools": tools})
 
 
 def faq(request):
@@ -76,7 +71,7 @@ def privacy(request):
 def contact(request):
     lang = _lang(request)
     kind = request.POST.get("kind") or request.GET.get("tab") or "message"
-    mform = MessageForm(prefix="m")
+    mform = MessageForm(prefix="m", initial={"subject": request.GET.get("subject", "")[:150]})
     cform = CallForm(prefix="c")
     if request.method == "POST":
         form = CallForm(request.POST, prefix="c") if kind == "call" else MessageForm(request.POST, prefix="m")
@@ -91,12 +86,12 @@ def contact(request):
                 f"Subject: {msg.subject}\nWhen: {msg.preferred_time}\n\n{msg.body}",
             )
             messages.success(request, t("sent_call" if kind == "call" else "sent_msg", lang))
-            return redirect(reverse("contact") + ("?tab=call" if kind == "call" else ""))
+            return redirect(reverse("contact") + ("?tab=call#sent" if kind == "call" else "#sent"))
         if kind == "call":
             cform = form
         else:
             mform = form
-    return render(request, "core/contact.html", {"page": "contact", "mform": mform, "cform": cform, "kind": kind})
+    return render(request, "core/contact.html", {"page": "contact", "mform": mform, "cform": cform, "kind": kind, "picked": request.GET.get("service", "")})
 
 
 def testimonial(request, token):

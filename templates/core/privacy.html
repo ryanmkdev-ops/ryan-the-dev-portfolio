@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% load rtd %}
-{% block title %}{% t 'privacy' %} — Ryan The Dev{% endblock %}
+{% block title %}{% t 'privacy' %} | Ryan the dev{% endblock %}
 {% block content %}
-<section class="page-hero">
-  <div class="wrap"><p class="kicker">{% t 'privacy' %}</p><h1 class="h1">{% t 'privacy' %}</h1></div>
+<section class="page-hero page-hero--flat">
+  <div class="wrap"><h1 class="h1">{% t 'privacy' %}</h1></div>
 </section>
 <section class="section section--tight">
   <div class="wrap prose prose--narrow">
   {% if lang == 'fr' %}
-    <p>Ce site est géré par Ryan Monzi Kalonga (Ryan The Dev), en Zambie.</p>
+    <p>Ce site est géré par Ryan Monzi Kalonga (Ryan the dev), en Zambie.</p>
     <h2>Ce que je collecte</h2>
     <p>Quand vous utilisez le formulaire de contact, de réservation d'appel ou de témoignage, j'enregistre les informations que vous saisissez : nom, e-mail, téléphone et votre message.</p>
     <h2>Pourquoi</h2>
@@ -18,7 +18,7 @@
     <h2>Vos droits</h2>
     <p>Vous pouvez demander à consulter ou supprimer vos données à tout moment en m'écrivant à <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
   {% else %}
-    <p>This site is run by Ryan Monzi Kalonga (Ryan The Dev), based in Zambia.</p>
+    <p>This site is run by Ryan Monzi Kalonga (Ryan the dev), based in Zambia.</p>
     <h2>What I collect</h2>
     <p>When you use the contact, call-booking or testimonial forms, I store what you type: your name, email, phone number and message.</p>
     <h2>Why</h2>

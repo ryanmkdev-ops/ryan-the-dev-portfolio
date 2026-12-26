@@ -1,112 +1,58 @@
 {% extends "base.html" %}
 {% load static rtd %}
-{% block title %}Ryan The Dev — {% if lang == 'fr' %}Billetterie, réservation et Mobile Money en Zambie et en RDC{% else %}Ticketing, booking and Mobile Money in Zambia and the DRC{% endif %}{% endblock %}
+{% block title %}Ryan Monzi | {% if lang == 'fr' %}Développeur de sites et d’applications{% else %}Website and app developer{% endif %}{% endblock %}
+{% block head %}<link rel="preload" as="image" href="{% static 'img/home/ryan-640.webp' %}" imagesrcset="{% static 'img/home/ryan-640.webp' %} 640w, {% static 'img/home/ryan-1054.webp' %} 1054w" imagesizes="(min-width: 1080px) 46vw, (min-width: 700px) 60vw, 86vw" fetchpriority="high">{% endblock %}
 {% block content %}
 
-<section class="hero">
-  <div class="hero__rope" aria-hidden="true">
-    <div class="swing" data-swing>
-      <span class="swing__line"></span>
-      <span class="swing__tile">R</span>
-    </div>
+<section class="hero" data-hero>
+  <div class="hero__pic">
+    <div class="hero__still" aria-hidden="true">{% include "partials/mark.html" with id="h" %}</div>
+    <p class="hero__name"><span><b>Ryan</b></span> <span><b>Monzi</b></span></p>
+    {% if portrait_custom %}<img class="hero__man" src="{{ site.portrait.url }}" alt="Ryan Monzi Kalonga" width="1054" height="1448" fetchpriority="high">
+    {% else %}<img class="hero__man" src="{% static 'img/home/ryan-640.webp' %}" srcset="{% static 'img/home/ryan-640.webp' %} 640w, {% static 'img/home/ryan-1054.webp' %} 1054w" sizes="(min-width: 1080px) 46vw, (min-width: 700px) 60vw, 86vw" alt="Ryan Monzi Kalonga" width="1054" height="1448" fetchpriority="high">{% endif %}
   </div>
-  <div class="hero__3d" data-logo3d aria-hidden="true"><canvas></canvas></div>
-  <div class="wrap hero__grid">
-    <div class="hero__copy">
-      <p class="kicker"><span class="kicker__dot"></span>{% t 'hero_kicker' %}</p>
-      <h1 class="hero__title split">{% tr site 'hero_title' %}</h1>
-      <p class="hero__sub">{% if site.hero_sub_en %}{% tr site 'hero_sub' %}{% else %}{% t 'hero_sub' %}{% endif %}</p>
-      <div class="hero__ctas">
-        <a href="{% url 'contact' %}" class="btn btn--primary">{% t 'cta_quote' %} <span aria-hidden="true">→</span></a>
-        <a href="{% url 'projects' %}" class="btn btn--ghost">{% t 'cta_work' %}</a>
-      </div>
-    </div>
-    <div class="hero__visual hero__visual--devices" data-parallax>
-      <div class="hero__panel" aria-hidden="true">
-        <span class="hero__code">&lt;/&gt;</span>
-        <span class="hero__ring"></span>
-      </div>
-      {% if site.portrait %}
-        <img class="hero__portrait" src="{{ site.portrait.url }}" alt="Ryan Monzi Kalonga" width="825" height="1100" fetchpriority="high">
-      {% endif %}
-      <a class="device device--laptop" href="{% url 'project' 'church-ticketing-system' %}" aria-label="{% t 'dev_laptop' %}">
-        <span class="device__screen"><img src="{% if church_shot %}{{ church_shot }}{% else %}{% static 'seed/case/church-long.webp' %}{% endif %}" alt="" width="900" height="924" decoding="async"></span>
-        <span class="device__base" aria-hidden="true"></span>
-      </a>
-      <a class="device device--phone" href="{% url 'project' 'cake-catalogue-and-dashboard' %}" aria-label="{% t 'dev_phone' %}">
-        <span class="device__screen"><img src="{% static 'seed/case/milady-phone-long.webp' %}" alt="" width="390" height="2600" decoding="async"></span>
-      </a>
-      <p class="proof-card"><span class="proof-card__dot" aria-hidden="true"></span><span><strong>{% t 'proof_title' %}</strong>{% t 'proof_sub' %}</span></p>
+  <canvas class="stage" aria-hidden="true"></canvas>
+  <div class="hero__copy">
+    <i class="hero__edge" data-edge></i>
+    <h1>{% tr site 'hero_title' %}</h1>
+    <div class="hero__side">
+      <p>{% if site.hero_sub_en %}{% tr site 'hero_sub' %}{% else %}{% t 'hero_sub' %}{% endif %}</p>
+      <p class="hero__act"><a href="{% url 'contact' %}" class="btn">{% t 'cta_quote' %}</a><a href="{% url 'projects' %}" class="tlink tlink--go">{% t 'cta_work' %}</a></p>
     </div>
   </div>
 </section>
 
-<section class="section">
-  <div class="wrap">
-    <header class="section__head">
-      <p class="kicker">{% t 'work_kicker' %}</p>
-      <h2 class="h2 split split--scroll">{% t 'work_title' %}</h2>
-      <a href="{% url 'projects' %}" class="link-arrow">{% t 'nav_projects' %} <span aria-hidden="true">→</span></a>
-    </header>
-    <div class="prows">
-      {% for p in projects %}{% include "partials/project_row.html" %}{% endfor %}
-    </div>
-  </div>
-</section>
-
-<section class="section section--alt">
-  <div class="wrap">
-    <header class="section__head">
-      <p class="kicker">{% t 'services_kicker' %}</p>
-      <h2 class="h2 split split--scroll">{% t 'services_title' %}</h2>
-      <a href="{% url 'services' %}" class="link-arrow">{% t 'nav_services' %} <span aria-hidden="true">→</span></a>
-    </header>
-    <div class="sgrid">
-      {% for s in services %}
-      <article class="scard reveal">
-        {% include "partials/service_icon.html" with icon=s.icon %}
-        <h3>{% tr s 'title' %}</h3>
-        <p>{% tr s 'text' %}</p>
-      </article>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <header class="section__head">
-      <p class="kicker">{% t 'process_kicker' %}</p>
-      <h2 class="h2 split split--scroll">{% t 'process_title' %}</h2>
-    </header>
-    <ol class="steps">
-      {% for st in steps %}
-      <li class="step reveal"><span class="step__n">0{{ forloop.counter }}</span><h3>{% tr st 'title' %}</h3><p>{% tr st 'text' %}</p></li>
-      {% endfor %}
+<section class="mill" data-mill>
+  <div class="mill__pin">
+    <canvas class="stage" aria-hidden="true"></canvas>
+    <h2>{% t 'mill_title' %}</h2>
+    <div class="mill__mess" aria-hidden="true"></div>
+    <div class="mill__gate" aria-hidden="true">{% include "partials/mark.html" with id="g" %}</div>
+    <ul class="mill__slips" aria-hidden="true">{% for s in services %}<li data-icon="{{ s.icon }}">{% svc s 'was' %}</li>{% endfor %}</ul>
+    <ol class="mill__rows">
+      {% for s in services %}<li><a href="{% url 'contact' %}?service={{ s.icon }}"><span class="mill__was">{% svc s 'was' %}</span><b>{% tr s 'title' %}</b><span>{% svc s 'fix' %}</span></a></li>{% endfor %}
     </ol>
   </div>
 </section>
 
+<section class="work">
+  <div class="wrap workhead"><h2>{% t 'home_work' %}</h2><a class="tlink tlink--go" href="{% url 'projects' %}">{% t 'case_all' %}</a></div>
+  {% for p in projects %}{% if p.slug == 'cake-catalogue-and-dashboard' %}{% include "partials/chapter_cakes.html" %}{% else %}<div class="wrap plates">{% include "partials/project_row.html" %}</div>{% endif %}{% endfor %}
+</section>
+
 {% if testimonials %}
-<section class="section section--alt">
+<section class="band">
   <div class="wrap">
-    <header class="section__head">
-      <p class="kicker">{% t 'testi_kicker' %}</p>
-    </header>
-    <div class="tgrid">
+    <h2>{% t 'testi_kicker' %}</h2>
+    <div class="quotes">
       {% for q in testimonials %}
-      <figure class="tcard reveal">
-        <div class="stars" aria-label="{{ q.rating }}/5">{% for i in "12345" %}<span{% if forloop.counter > q.rating %} class="off"{% endif %}>★</span>{% endfor %}</div>
-        <blockquote>“{{ q.quote }}”</blockquote>
-        <figcaption><strong>{{ q.name }}</strong>{% if q.role %}<span>{{ q.role }}</span>{% endif %}</figcaption>
-      </figure>
+      <figure><blockquote>“{{ q.quote }}”</blockquote><figcaption><strong>{{ q.name }}</strong>{% if q.role %}, {{ q.role }}{% endif %}<span class="stars" role="img" aria-label="{{ q.rating }}/5">{% for i in "12345" %}{% if forloop.counter <= q.rating %}★{% endif %}{% endfor %}</span></figcaption></figure>
       {% endfor %}
     </div>
   </div>
 </section>
 {% endif %}
 
-{% include "partials/cta.html" %}
+{% include "partials/close.html" %}
 {% endblock %}
-
-{% block scripts %}<script type="module" src="{% static 'js/logo3d.js' %}?v=5"></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/home.js' %}?v=46" defer></script>{% endblock %}

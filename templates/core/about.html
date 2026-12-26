@@ -1,34 +1,41 @@
 {% extends "base.html" %}
-{% load rtd %}
-{% block title %}{% t 'about_title' %} — Ryan The Dev{% endblock %}
+{% load static rtd %}
+{% block title %}Ryan Monzi, {% if lang == 'fr' %}développeur freelance{% else %}freelance developer{% endif %} | Ryan the dev{% endblock %}
+{% block theme_color %}#2456F5{% endblock %}
 {% block content %}
-<section class="page-hero">
-  <div class="wrap">
-    <p class="kicker">{% t 'about_kicker' %}</p>
-    <h1 class="h1 split">Ryan Monzi Kalonga</h1>
-  </div>
+<section class="me">
+  <h1><span>Ryan</span> <span>Monzi</span></h1>
+  <div class="me__pit" data-pile="semi,brace,esc,mark" data-size="42" data-from=".05" data-span=".9"></div>
+  {% if portrait_custom %}<img class="me__man" src="{{ site.portrait.url }}" alt="Ryan Monzi Kalonga" width="1054" height="1448">
+  {% else %}<img class="me__man" src="{% static 'img/home/ryan-640.webp' %}" srcset="{% static 'img/home/ryan-640.webp' %} 640w, {% static 'img/home/ryan-1054.webp' %} 1054w" sizes="(min-width: 700px) 60vw, 92vw" alt="Ryan Monzi Kalonga" width="1054" height="1448">{% endif %}
 </section>
-<section class="section section--tight">
-  <div class="wrap about">
-    <div class="about__photo reveal">
-      {% if site.portrait %}<img src="{{ site.portrait.url }}" alt="Ryan Monzi Kalonga" width="825" height="1100" loading="lazy">{% endif %}
-    </div>
-    <div class="about__text">
-      <div class="prose reveal">{% tr site 'about' as about %}{{ about|linebreaks }}</div>
-      {% if site.value_en %}
-      <div class="value reveal">
-        <p class="kicker">{% t 'value_title' %}</p>
-        <p class="value__text">{% tr site 'value' %}</p>
+<section class="wrap about">
+  <div class="prose">{% tr site 'about' as about %}{{ about|linebreaks }}</div>
+  <dl class="facts">
+    <div><dt>{% t 'f_full' %}</dt><dd>Ryan Monzi Kalonga</dd></div>
+    <div><dt>{% t 'f_based' %}</dt><dd>{% t 'f_based_v' %}</dd></div>
+    {% if tools %}<div><dt>{% t 'stack_title' %}</dt><dd>{{ tools|join:", " }}</dd></div>{% endif %}
+  </dl>
+</section>
+<section class="week" data-week data-at="1">
+  <div class="week__pin">
+    <canvas class="stage" aria-hidden="true"></canvas>
+    <div class="wrap week__grid">
+      <div class="week__copy"><h2>{% t 'week_title' %}</h2><p>{% t 'week_text' %}</p></div>
+      <div class="mock" aria-hidden="true">
+        <p class="mock__url"><span>{% t 'mock_link' %}</span><span>{% t 'mock_live' %}</span></p>
+        <div class="mock__body"><div class="mock__page">{% include "partials/mock.html" %}</div><div class="mock__page mock__skin">{% include "partials/mock.html" %}</div></div>
       </div>
-      {% endif %}
-      <dl class="facts reveal">
-        <div><dt>{% t 'f_based' %}</dt><dd>{% t 'f_based_v' %}</dd></div>
-        <div><dt>{% t 'f_lang' %}</dt><dd>{% t 'f_lang_v' %}</dd></div>
-        <div><dt>{% t 'f_since' %}</dt><dd>2025</dd></div>
-        <div><dt>{% t 'f_off' %}</dt><dd>{% t 'f_off_v' %}</dd></div>
-      </dl>
+      <div class="week__ctl">
+        <label class="sr" for="week">{% t 'week_slide' %}</label>
+        <input class="wire" id="week" type="range" min="1" max="4" step="1" value="1" data-word="{% t 'week_word' %}">
+        <div class="week__notes">{% for n in "1234" %}<p data-note="{{ n }}"><b>{% t 'week_word' %} {{ n }}.</b> {% if n == '1' %}{% t 'week_1' %}{% elif n == '2' %}{% t 'week_2' %}{% elif n == '3' %}{% t 'week_3' %}{% else %}{% t 'week_4' %}{% endif %}</p>{% endfor %}</div>
+        <p class="week__eg">{% t 'week_eg' %}</p>
+      </div>
     </div>
   </div>
 </section>
-{% include "partials/cta.html" %}
+
+{% include "partials/close.html" %}
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/scenes.js' %}?v=46" defer></script>{% endblock %}

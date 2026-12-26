@@ -1,0 +1,18 @@
+{% load static rtd %}
+<section class="cakes" aria-labelledby="cakes-t">
+  <div class="cakes__wall">
+    <img src="{% static 'img/home/cake-chocolate-love.webp' %}" alt="" width="723" height="1080" loading="lazy" decoding="async">
+    <img src="{% static 'img/home/cake-sonic-speed.webp' %}" alt="" width="896" height="1080" loading="lazy" decoding="async">
+    <img src="{% static 'img/home/cake-teal-gold.webp' %}" alt="" width="864" height="1080" loading="lazy" decoding="async">
+    <img src="{% static 'img/home/cake-midnight-drip.webp' %}" alt="" width="719" height="1080" loading="lazy" decoding="async">
+    <img src="{% static 'img/home/cake-golden-mum.webp' %}" alt="" width="810" height="1080" loading="lazy" decoding="async">
+  </div>
+  <div class="wrap cakes__grid">
+    <h3 id="cakes-t">{% ptitle p %}</h3>
+    <div class="cakes__copy">
+      <p>{% tr p 'summary' %}</p>
+      <p class="links"><a class="btn btn--cocoa" href="{{ p.get_absolute_url }}">{% t 'case_open' %}</a>{% if p.url %}<a class="tlink" href="{{ p.url }}" target="_blank" rel="noopener">{% t 'visit' %}</a>{% endif %}</p>
+    </div>
+    <img class="cakes__phone" src="{% static 'img/screens/milady-cake-m.webp' %}" alt="" width="780" height="1688" loading="lazy" decoding="async">
+  </div>
+</section>

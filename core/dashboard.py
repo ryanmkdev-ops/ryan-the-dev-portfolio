@@ -16,7 +16,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .models import (
-    FAQ, DailyVisit, Message, ProcessStep, Project, ProjectFeature, Service, SiteSettings, Skill, Stat,
+    FAQ, DailyVisit, Message, Project, ProjectFeature, Service, SiteSettings, Skill,
     Testimonial, TestimonialInvite,
 )
 
@@ -59,14 +59,6 @@ CONTENT = {
                  ["icon", "title_en", "title_fr", "text_en", "text_fr", "order"],
                  ["title_en", "icon"],
                  "Icon: web, app, mobile, pay, ticket or more."),
-    "process": (ProcessStep, "Process", "step",
-                ["title_en", "title_fr", "text_en", "text_fr", "order"],
-                ["title_en", "title_fr"],
-                "The steps of how you work with clients."),
-    "stats": (Stat, "Stats", "stat",
-              ["value", "label_en", "label_fr", "order"],
-              ["value", "label_en"],
-              "The numbers band on the home page. Numbers count up when they scroll into view."),
     "faq": (FAQ, "FAQ", "question",
             ["question_en", "question_fr", "answer_en", "answer_fr", "order"],
             ["question_en"],
@@ -74,12 +66,12 @@ CONTENT = {
     "skills": (Skill, "Skills", "skill",
                ["name", "group", "order"],
                ["name", "group"],
-               "Tools listed on the Services page."),
+               "Tools listed on the About page."),
 }
 
 SETTINGS_FIELDS = [
     "available", "hero_title_en", "hero_title_fr", "hero_sub_en", "hero_sub_fr", "portrait",
-    "about_en", "about_fr", "value_en", "value_fr",
+    "about_en", "about_fr",
     "email", "whatsapp", "github", "instagram", "tiktok", "linkedin",
 ]
 
@@ -346,7 +338,7 @@ def settings_view(request):
         "groups": [
             ("Availability", ["available"]),
             ("Hero", ["hero_title_en", "hero_title_fr", "hero_sub_en", "hero_sub_fr", "portrait"]),
-            ("About page", ["about_en", "about_fr", "value_en", "value_fr"]),
+            ("About page", ["about_en", "about_fr"]),
             ("Contact & socials", ["email", "whatsapp", "github", "instagram", "tiktok", "linkedin"]),
         ],
     })
