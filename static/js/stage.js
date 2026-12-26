@@ -240,10 +240,10 @@ window.RTD = (function () {
 
   /* ---------- one loop for every scene; it sleeps when nothing moves ---------- */
   function frame(now) {
-    var raw = now - last, dt = Math.min(raw / 1000, .034); last = now; var busy = false;
+    var raw = now - last, dt = Math.min(raw / 1000, .034); last = now; var busy = false, hold = root.classList.contains("is-loading"); // behind the loading screen everything is drawn but nothing moves yet
     stages.forEach(function (s) {
       if (!s.on || !s.w) return;
-      var moving = s.step ? s.step(dt, now) : false;
+      var moving = s.step && !hold ? s.step(dt, now) : false;
       if (moving || s.dirty) { s.dirty = false; s.draw(); }
       if (moving) {
         busy = true;
@@ -255,7 +255,7 @@ window.RTD = (function () {
     if (busy) requestAnimationFrame(frame); else running = false;
   }
   function wake() { if (running || !gl) return; running = true; last = performance.now(); requestAnimationFrame(frame); }
-  addEventListener("scroll", wake, { passive: true });
+  addEventListener("scroll", wake, { passive: true }); document.addEventListener("rtd:open", wake);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) wake(); });
   function retheme() { stages.forEach(function (s) { s.ground(); s.dirty = true; }); wake(); }
 

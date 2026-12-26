@@ -1,14 +1,19 @@
+import logging
 import re
+from datetime import timedelta
+
 from django.conf import settings
 from django.contrib import messages
 from django.core.mail import send_mail
-from django.http import HttpResponse
+from django.db import DatabaseError
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_GET
 
 from .forms import CallForm, MessageForm, TestimonialForm
-from .models import FAQ, Project, Service, SiteSettings, Skill, Testimonial, TestimonialInvite
+from .models import FAQ, Message, Project, Service, SiteSettings, Skill, Testimonial, TestimonialInvite
 from .strings import t
 
 
@@ -16,9 +21,22 @@ def _lang(request):
     return (getattr(request, "LANGUAGE_CODE", "en") or "en")[:2]
 
 
+log = logging.getLogger(__name__)
+
+
 def _alert(subject, body):
+    """The request is already saved, so a mail problem must never look like a failed request."""
     if settings.ALERT_EMAIL:
-        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [settings.ALERT_EMAIL], fail_silently=True)
+        try:
+            send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [settings.ALERT_EMAIL], fail_silently=True)
+        except Exception:
+            log.exception("alert email not sent")
+
+
+def _just_sent(msg):
+    """The same request again within ten minutes: someone pressed "Try again" after a slow connection."""
+    same = {f: getattr(msg, f) for f in ("kind", "name", "email", "phone", "subject", "body", "preferred_time")}
+    return Message.objects.filter(created__gte=timezone.now() - timedelta(minutes=10), **same).exists()
 
 
 def _portrait_custom():
@@ -73,25 +91,39 @@ def contact(request):
     kind = request.POST.get("kind") or request.GET.get("tab") or "message"
     mform = MessageForm(prefix="m", initial={"subject": request.GET.get("subject", "")[:150]})
     cform = CallForm(prefix="c")
+    live = "application/json" in request.headers.get("Accept", "")  # sent by site.js, which shows the result screens
+    status = 200
     if request.method == "POST":
         form = CallForm(request.POST, prefix="c") if kind == "call" else MessageForm(request.POST, prefix="m")
         if form.is_valid():
             msg = form.save(commit=False)
             msg.kind = kind
             msg.language = lang
-            msg.save()
-            _alert(
-                f"[Portfolio] New {msg.get_kind_display().lower()} from {msg.name}",
-                f"Name: {msg.name}\nEmail: {msg.email}\nPhone: {msg.phone}\n"
-                f"Subject: {msg.subject}\nWhen: {msg.preferred_time}\n\n{msg.body}",
-            )
-            messages.success(request, t("sent_call" if kind == "call" else "sent_msg", lang))
-            return redirect(reverse("contact") + ("?tab=call#sent" if kind == "call" else "#sent"))
+            try:
+                if not _just_sent(msg):
+                    msg.save()
+                    _alert(
+                        f"[Portfolio] New {msg.get_kind_display().lower()} from {msg.name}",
+                        f"Name: {msg.name}\nEmail: {msg.email}\nPhone: {msg.phone}\n"
+                        f"Subject: {msg.subject}\nWhen: {msg.preferred_time}\n\n{msg.body}",
+                    )
+            except DatabaseError:
+                log.exception("quote request not saved")
+                if live:
+                    return JsonResponse({"ok": False}, status=503)
+                messages.error(request, f"{t('r_fail', lang)}. {t('r_fail_form', lang)}")
+            else:
+                if live:
+                    return JsonResponse({"ok": True})
+                messages.success(request, t("sent_call" if kind == "call" else "sent_msg", lang))
+                return redirect(reverse("contact") + ("?tab=call#sent" if kind == "call" else "#sent"))
+        elif live:
+            status = 422
         if kind == "call":
             cform = form
         else:
             mform = form
-    return render(request, "core/contact.html", {"page": "contact", "mform": mform, "cform": cform, "kind": kind, "picked": request.GET.get("service", "")})
+    return render(request, "core/contact.html", {"page": "contact", "mform": mform, "cform": cform, "kind": kind, "picked": request.GET.get("service", "")}, status=status)
 
 
 def testimonial(request, token):

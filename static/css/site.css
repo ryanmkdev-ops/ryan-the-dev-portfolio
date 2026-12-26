@@ -99,6 +99,19 @@ h3 { font-size: 1.35rem; line-height: 1.2; letter-spacing: -.025em; }
 .dock [aria-current] { background: rgba(242, 248, 255, .14); }
 .dock .dock__cta { background: var(--teal); color: var(--night); font-size: 1rem; font-weight: 700; }
 
+/* ---------- loading: < > with a cursor, then the space between them opens onto the page ---------- */
+@property --hole { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.load { display: none; }
+.is-loading .load, .is-opening .load { display: block; position: fixed; inset: 0; z-index: 100; background: var(--bg); touch-action: none; animation: load-off .01s 6s forwards; /* leaves by itself if a script fails */
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, calc(50% - var(--hole)) 50%, 50% calc(50% - var(--hole) * 1.087), calc(50% + var(--hole)) 50%, 50% calc(50% + var(--hole) * 1.087), calc(50% - var(--hole)) 50%); }
+.is-opening .load { --hole: calc(50vw + 46vh + 80px); transition: --hole .95s cubic-bezier(.66, 0, .2, 1); pointer-events: none; }
+.load svg { --x: max(34px, var(--hole)); position: absolute; top: calc(50% - 48px); height: 96px; width: 52.8px; fill: none; stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
+.load svg:first-child { left: calc(50% - 18.9px); stroke: #4c8ffb; transform: translateX(calc(var(--x) * -1)); } .load svg:last-child { right: calc(50% - 18.9px); stroke: #2be0cf; transform: translateX(var(--x)); }
+.is-loading .load svg { animation: load-in .55s var(--spring) backwards; }
+.load i { position: absolute; left: calc(50% - 5px); top: calc(50% - 17px); width: 10px; height: 34px; border-radius: 2px; background: var(--ink); animation: load-blink .9s steps(1) infinite; } .is-opening .load i { display: none; }
+@keyframes load-in { from { transform: none; opacity: 0; } } @keyframes load-blink { 50% { opacity: 0; } } @keyframes load-off { to { visibility: hidden; } }
+.is-loading .hero__name b { animation-play-state: paused; }
+
 /* ---------- hero: he stands on the edge of the blue block ---------- */
 .hero { position: relative; isolation: isolate; min-height: min(100svh, 1000px); overflow: clip; background: var(--bg); display: flex; flex-direction: column; }
 .hero__pic { position: relative; flex: 1; min-height: 236px; overflow: clip; }
@@ -237,6 +250,16 @@ h3 { font-size: 1.35rem; line-height: 1.2; letter-spacing: -.025em; }
 .pit { position: relative; height: 118px; touch-action: pan-y; } .no-gl .pit { height: 48px; }
 .lead { font-size: 1.16rem; line-height: 1.5; color: var(--ink-2); max-width: 36em; text-wrap: pretty; }
 .section { padding-block: var(--pad); } .page-hero + .section--tight { padding-top: 52px; } .section--tight, .section--tools { padding-top: 0; }
+/* after a quote request: a full screen that opens like the loading one */
+.result { width: 100%; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden auto; background: none; color: var(--ice); overscroll-behavior: contain; } .result::backdrop { background: none; }
+html:has(.result[open]) { overflow: hidden; }
+.result section { --btn: #2BE0CF; --btn-ink: #060D24; --btn-side: #0B7F86; position: relative; min-height: 100%; padding: 72px var(--gut) 240px; display: grid; gap: 18px; align-content: start; justify-items: start; background: var(--night); animation: open-up .7s cubic-bezier(.5, 0, .1, 1) backwards; }
+.result section[hidden], .result [data-for][hidden] { display: none; }
+.result [data-state="sent"] { background: var(--cobalt); --btn-side: #0A4F8F; } .result [data-state="ask"] { --btn: #060D24; --btn-ink: #F2F8FF; --btn-side: #0A8A84; background: var(--teal); color: var(--night); }
+@keyframes open-up { from { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); } to { clip-path: polygon(-60% 50%, 50% -60%, 160% 50%, 50% 160%); } }
+.result__pit { position: absolute; inset: 0; touch-action: pan-y; } .result section > :not(.result__pit) { position: relative; z-index: 3; }
+.result h2 { max-width: 11em; font-size: clamp(2rem, 9.4vw, 3rem); line-height: 1.08; outline: 0; overflow-wrap: anywhere; } .result p { max-width: 30em; font-size: 1.12rem; overflow-wrap: anywhere; }
+.result__act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; margin-top: 10px; } .result button.tlink { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; } .result__mail a { font-weight: 600; }
 .flash-wrap { position: relative; z-index: 5; padding-top: 74px; margin-bottom: -60px; }
 .flash { background: var(--lagoon); color: #fff; padding: 16px 18px; border-radius: var(--r); font-weight: 600; }
 
@@ -341,6 +364,7 @@ h3 { font-size: 1.35rem; line-height: 1.2; letter-spacing: -.025em; }
 
 /* ================= TABLET ================= */
 @media (min-width: 700px) {
+  .result section { padding: 13vh 6vw 330px; gap: 22px; } .result h2 { font-size: clamp(3rem, 6.2vw, 5.6rem); max-width: 9.5em; } .result p { font-size: 1.24rem; }
   :root { --gut: 32px; --pad: 112px; }
   h2, .h2 { font-size: 2.9rem; } .h1 { font-size: 3.5rem; }
   .btn { min-height: 58px; }
@@ -386,6 +410,7 @@ h3 { font-size: 1.35rem; line-height: 1.2; letter-spacing: -.025em; }
 
 /* ================= PC ================= */
 @media (min-width: 1080px) {
+  .result [data-state="sent"] .result__pit { left: 47vw; }
   :root { --gut: 48px; --pad: 150px; --dock: 0px; }
   body { font-size: 18px; }
   h2, .h2 { font-size: clamp(2.9rem, 4.3vw, 4.4rem); line-height: 1.06; } .h1 { font-size: clamp(3.4rem, 5.3vw, 5.6rem); line-height: 1.04; }
@@ -476,6 +501,7 @@ h3 { font-size: 1.35rem; line-height: 1.2; letter-spacing: -.025em; }
 
 /* a phone held sideways: portrait on the right, words on the left */
 @media (max-height: 599px) and (orientation: landscape) {
+  .result section { padding: 34px 38vw 34px max(var(--gut), env(safe-area-inset-left)); gap: 12px; } .result h2 { font-size: 1.9rem; } .result p { font-size: 1.05rem; } .result__pit { left: 58vw; } .result [data-state="fail"] .result__pit { left: 50vw; }
   .hero { display: block; height: 100svh; min-height: 320px; }
   .hero__name { display: none; } .hero__pic { position: absolute; inset: 0 0 0 52%; } .hero__man { top: auto; bottom: 0; height: 90%; }
   .hero__copy { position: absolute; inset: 0 48% 0 0; display: flex; flex-direction: column; justify-content: center; gap: 0; padding: 52px 24px 12px var(--gut); }

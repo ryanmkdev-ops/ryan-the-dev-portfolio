@@ -23,9 +23,18 @@
     if (t !== 'light') t = 'dark';
     d.setAttribute('data-theme', t);
     d.classList.add('js');
+    // the loading screen shows once per visit; site.js opens it when the page is ready, and it never stays past 3.5 s
+    try { if (sessionStorage.getItem('rtd-seen')) return; sessionStorage.setItem('rtd-seen', '1'); } catch (e) { return; }
+    d.classList.add('is-loading');
+    window.rtdOpen = function () {
+      if (!d.classList.contains('is-loading')) return;
+      d.classList.add('is-opening'); d.classList.remove('is-loading'); document.dispatchEvent(new Event('rtd:open'));
+      setTimeout(function () { d.classList.remove('is-opening'); }, 1000);
+    };
+    setTimeout(window.rtdOpen, Math.max(0, 3500 - performance.now()));
   })();
 </script>
-<link rel="stylesheet" href="{% static 'css/site.css' %}?v=46">
+<link rel="stylesheet" href="{% static 'css/site.css' %}?v=49">
 <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".top a, .dock a, .btn, .tlink, .plate a, .srow, .next, .mill__rows a"},"eagerness":"moderate"}]}</script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfessionalService","name":"Ryan the dev","founder":{"@type":"Person","name":"Ryan Monzi Kalonga","alternateName":"Ryan Monzi","jobTitle":"Full-Stack Developer","sameAs":["{{ site.github }}","{{ site.instagram }}","{{ site.tiktok }}"]},"url":"{{ request.scheme }}://{{ request.get_host }}/","email":"{{ site.email }}","telephone":"{{ site.whatsapp }}","areaServed":["Zambia","Democratic Republic of the Congo","Lusaka","Kitwe","Ndola","Lubumbashi","Likasi","Kinshasa"],"availableLanguage":["English","French"],"knowsAbout":["Django","React","Flutter","FastAPI","PostgreSQL","Mobile Money integration","Web development","Mobile app development"]}
@@ -34,6 +43,7 @@
 </head>
 <body class="page-{{ page|default:'other' }}">
 <a class="skip" href="#main">{% t 'skip' %}</a>
+<div class="load" aria-hidden="true"><svg viewBox="0 0 66 120"><path d="M56 10L10 60L56 110"/></svg><i></i><svg viewBox="0 0 66 120"><path d="M10 10L56 60L10 110"/></svg></div>
 
 <header class="top">
   <a href="{% url 'home' %}" class="brand" aria-label="Ryan the dev, {% t 'nav_home' %}">{% include "partials/mark.html" with id="t" %}<span>Ryan the dev</span></a>
@@ -91,8 +101,8 @@
   <a href="{% url 'contact' %}" class="dock__cta" {% if page == 'contact' %}aria-current="page"{% endif %}>{% t 'nav_quote' %}</a>
 </nav>
 
-<script src="{% static 'js/stage.js' %}?v=46" defer></script>
-<script src="{% static 'js/site.js' %}?v=46" defer></script>
+<script src="{% static 'js/stage.js' %}?v=49" defer></script>
+<script src="{% static 'js/site.js' %}?v=49" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

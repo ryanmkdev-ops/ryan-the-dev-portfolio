@@ -1,0 +1,23 @@
+{% load rtd %}{# full screens after a quote request. "ask" is for WhatsApp: a website cannot see whether the message was really sent #}
+<dialog class="result" data-result data-sending="{% t 'r_sending' %}" data-hello="{% t 'q_hello' %}" data-iam="{% t 'q_iam' %}">
+  <section data-state="ask" hidden>
+    <div class="result__pit" data-pile="ask" data-size="140" data-from=".6" data-span=".4"></div>
+    <h2 tabindex="-1">{% t 'r_ask' %}</h2>
+    <p>{% t 'r_ask_p' %}</p>
+    <div class="result__act"><button class="btn" type="button" data-do="yes">{% t 'r_yes' %}</button><button class="tlink" type="button" data-do="no">{% t 'r_no' %}</button></div>
+  </section>
+  <section data-state="sent" hidden>
+    <div class="result__pit" data-pile="enter,mark,open,enter,brace,close,slash,enter" data-size="66" data-from="0" data-span="1"></div>
+    <h2 tabindex="-1" data-text="{% t 'r_sent' %}"></h2>
+    <p data-message="{% t 'r_sent_message' %}" data-call="{% t 'r_sent_call' %}" data-wa="{% t 'r_sent_wa' %}"></p>
+    <div class="result__act"><a class="btn" href="{% url 'projects' %}">{% t 'cta_work' %}</a><button class="tlink" type="button" data-do="close">{% t 'r_close' %}</button></div>
+  </section>
+  <section data-state="fail" hidden>
+    <div class="result__pit" data-pile="esc" data-size="150" data-from=".6" data-span=".4"></div>
+    <h2 tabindex="-1">{% t 'r_fail' %}</h2>
+    <p data-form="{% t 'r_fail_form' %}" data-offline="{% t 'r_fail_offline' %}" data-wa="{% t 'r_fail_wa' %}"></p>
+    <div class="result__act"><button class="btn" type="button" data-do="again">{% t 'r_again' %}</button>{% if site.whatsapp %}<a class="tlink" data-for="form" data-wa="{{ site.whatsapp_digits }}" href="https://wa.me/{{ site.whatsapp_digits }}" target="_blank" rel="noopener">{% t 'q_send' %}</a>{% endif %}<a class="tlink" data-for="wa" data-do="close" href="#write">{% t 'q_form' %}</a></div>
+    {% if site.email %}<p class="result__mail">{% t 'r_mail' %} <a href="mailto:{{ site.email }}">{{ site.email }}</a></p>{% endif %}
+    <button class="tlink result__back" type="button" data-do="close">{% t 'r_close' %}</button>
+  </section>
+</dialog>
