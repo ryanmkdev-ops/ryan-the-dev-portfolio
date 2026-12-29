@@ -1,10 +1,7 @@
-<article class="tq">
-  <div class="tq__stars">{% for i in "12345" %}<span{% if forloop.counter > t.rating %} class="off"{% endif %}>★</span>{% endfor %}</div>
-  <blockquote>“{{ t.quote }}”</blockquote>
-  <p><strong>{{ t.name }}</strong>{% if t.role %} <span class="muted">· {{ t.role }}</span>{% endif %}</p>
-  <div class="tq__actions">
-    <form method="post" action="{% url 'dash:testimonial_toggle' t.pk %}">{% csrf_token %}
-      <button class="dbtn dbtn--sm {% if t.approved %}dbtn--ghost{% else %}dbtn--primary{% endif %}">{% if t.approved %}Hide from site{% else %}✓ Approve{% endif %}</button></form>
-    <form method="post" action="{% url 'dash:testimonial_delete' t.pk %}" data-confirm="Delete this testimonial?">{% csrf_token %}<button class="dbtn dbtn--sm dbtn--ghost">Delete</button></form>
+<li class="said">
+  <figure><blockquote>“{{ t.quote }}”</blockquote><figcaption><strong>{{ t.name }}</strong>{% if t.role %}, {{ t.role }}{% endif %}<span class="stars" role="img" aria-label="{{ t.rating }} out of 5">{% for i in "12345" %}<span{% if forloop.counter > t.rating %} class="is-off"{% endif %}>★</span>{% endfor %}</span></figcaption></figure>
+  <div class="said__act">
+    <form method="post" action="{% url 'dash:testimonial_toggle' t.pk %}">{% csrf_token %}<button class="btn btn--small{% if t.approved %} btn--ice{% endif %}">{% if t.approved %}Hide it{% else %}Put it on the site{% endif %}</button></form>
+    <form method="post" action="{% url 'dash:testimonial_delete' t.pk %}" data-confirm="Delete this testimonial?" data-yes="Delete it">{% csrf_token %}<button class="tlink">Delete<span class="sr"> the testimonial from {{ t.name }}</span></button></form>
   </div>
-</article>
+</li>

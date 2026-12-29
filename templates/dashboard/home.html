@@ -1,56 +1,60 @@
 {% extends "dashboard/base.html" %}
-{% block title %}Home{% endblock %}
-{% block heading %}Overview{% endblock %}
-{% block actions %}
-<form method="post" action="{% url 'dash:toggle_available' %}">{% csrf_token %}
-  <button class="switch{% if site.available %} is-on{% endif %}" aria-pressed="{% if site.available %}true{% else %}false{% endif %}">
-    <i></i><span>{% if site.available %}Available for projects{% else %}Not available{% endif %}</span>
-  </button>
-</form>
-{% endblock %}
+{% load static rtd %}
+{% block title %}Overview{% endblock %}
+{% block theme_color %}#2456f5{% endblock %}
 {% block content %}
-<section class="kpis">
-  <article class="kpi rise"><span>Visitors · 7 days</span><strong data-count="{{ week }}">{{ week }}</strong>
-    <em class="{% if trend >= 0 %}up{% else %}down{% endif %}">{% if trend >= 0 %}+{% endif %}{{ trend }} vs last week</em></article>
-  <article class="kpi rise"><span>Visitors · 30 days</span><strong data-count="{{ month }}">{{ month }}</strong><em>{{ total_views }} page views all time</em></article>
-  <a class="kpi kpi--link rise" href="{% url 'dash:inbox' %}"><span>New messages</span><strong data-count="{{ nav_unread }}">{{ nav_unread }}</strong><em>Open inbox →</em></a>
-  <a class="kpi kpi--link rise" href="{% url 'dash:testimonials' %}"><span>Testimonials to review</span><strong data-count="{{ nav_pending }}">{{ nav_pending }}</strong><em>Review →</em></a>
-</section>
-
-<section class="card rise">
-  <header class="card__head"><h2>Visitors, last 30 days</h2><span class="muted">{{ total_visitors }} visitors since launch</span></header>
-  <div class="chart" role="img" aria-label="Daily visitors for the last 30 days">
-    {% for d in days %}
-      <div class="chart__col" title="{{ d.date|date:'D j M' }} — {{ d.visitors }} visitors, {{ d.views }} views">
-        <span class="chart__bar" style="--h: {{ d.h }}%; --i: {{ forloop.counter0 }}"></span>
-      </div>
-    {% endfor %}
+<section class="over">
+  <div class="over__pit" data-pile="{{ keys }}" data-size="36" data-from="0" data-span="1"></div>
+  <div class="wrap over__in">
+    <h1 class="h1">{{ headline }}</h1>
+    <p class="over__act">
+      {% if nav_unread %}<a class="btn" href="{% url 'dash:inbox' %}">Open the inbox</a>{% if nav_pending %}<a class="tlink tlink--go" href="{% url 'dash:testimonials' %}">Review the testimonial{{ nav_pending|pluralize }}</a>{% endif %}
+      {% elif nav_pending %}<a class="btn" href="{% url 'dash:testimonials' %}">Review the testimonial{{ nav_pending|pluralize }}</a>
+      {% else %}<a class="btn" href="{% url 'dash:content_new' 'projects' %}">Add a project</a><a class="tlink tlink--go" href="{% url 'dash:testimonials' %}">Ask a client for a testimonial</a>{% endif %}
+    </p>
   </div>
-  <div class="chart__axis"><span>{{ days.0.date|date:"j M" }}</span><span>Today</span></div>
 </section>
 
-<div class="grid2">
-  <section class="card rise">
-    <header class="card__head"><h2>Latest messages</h2><a href="{% url 'dash:inbox' %}?show=all" class="link">All →</a></header>
-    {% if latest %}
-    <ul class="list">
-      {% for m in latest %}
-      <li><a href="{% url 'dash:message' m.pk %}" class="list__row{% if not m.handled %} is-new{% endif %}">
-        <span class="badge badge--{{ m.kind }}">{% if m.kind == 'call' %}Call{% else %}Message{% endif %}</span>
-        <strong>{{ m.name }}</strong><span class="muted ellipsis">{{ m.subject|default:m.body|truncatechars:60 }}</span>
-        <time class="muted">{{ m.created|timesince }} ago</time></a></li>
-      {% endfor %}
-    </ul>
-    {% else %}<p class="empty">No messages yet. They'll land here when someone uses your contact page.</p>{% endif %}
-  </section>
-  <section class="card rise">
-    <header class="card__head"><h2>Quick actions</h2></header>
-    <div class="quick">
-      <a href="{% url 'dash:content_new' 'projects' %}" class="quick__item"><b>+</b>Add a project</a>
-      <a href="{% url 'dash:testimonials' %}" class="quick__item"><b>↗</b>Ask a client for a testimonial</a>
-      <a href="{% url 'dash:settings' %}" class="quick__item"><b>✎</b>Edit headline & About</a>
-      <a href="/" target="_blank" rel="noopener" class="quick__item"><b>◎</b>View your website</a>
+<section class="wrap visits">
+  <div class="visits__head">
+    <h2>Visitors</h2>
+    <dl class="sums">
+      <div><dt>Last 7 days</dt><dd>{{ week }}</dd><dd class="sums__note">{% if trend %}{{ trend_abs }} {% if trend > 0 %}more{% else %}fewer{% endif %} than the week before{% else %}Same as the week before{% endif %}</dd></div>
+      <div><dt>Last 30 days</dt><dd>{{ month }}</dd></div>
+      <div><dt>Since launch</dt><dd>{{ total_visitors }}</dd><dd class="sums__note">{{ total_views }} page view{{ total_views|pluralize }}</dd></div>
+    </dl>
+  </div>
+  <div class="days" data-days role="slider" tabindex="0" aria-label="Visitors on each of the last 30 days" aria-valuemin="1" aria-valuemax="30" aria-valuenow="30">
+    <div class="days__plot">
+      {% for m, y in marks %}<span class="days__mark" style="--y: {{ y|stringformat:'.2f' }}%">{{ m }}</span>{% endfor %}
+      <ol class="days__bars">
+        {% for d in days %}<li style="--h: {{ d.h|stringformat:'.2f' }}%; --i: {{ forloop.counter0 }}" data-date="{% if forloop.last %}Today, {% endif %}{{ d.date|date:'l j F' }}" data-visitors="{{ d.visitors }}" data-views="{{ d.views }}"{% if d.before is not None %} data-before="{{ d.before }}"{% endif %}{% if not d.visitors %} class="is-zero"{% endif %}><i></i>{% if d.named %}<span>{% if forloop.last %}Today{% else %}{{ d.date|date:'j M' }}{% endif %}</span>{% endif %}</li>{% endfor %}
+      </ol>
+      <div class="days__card glass" aria-hidden="true"><p class="days__n"><b></b> <span></span></p><p class="days__date"></p><p class="days__more"><span></span><span></span></p></div>
     </div>
+  </div>
+  <details class="days__table">
+    <summary class="tlink">Show the numbers as a table</summary>
+    <table><thead><tr><th scope="col">Day</th><th scope="col">Visitors</th><th scope="col">Page views</th></tr></thead>
+      <tbody>{% for d in days reversed %}<tr><th scope="row">{{ d.date|date:'D j M' }}</th><td>{{ d.visitors }}</td><td>{{ d.views }}</td></tr>{% endfor %}</tbody></table>
+  </details>
+</section>
+
+<div class="wrap pair">
+  <section>
+    <div class="pair__head"><h2>Latest messages</h2>{% if latest %}<a class="tlink tlink--go" href="{% url 'dash:inbox' %}?show=all">All messages</a>{% endif %}</div>
+    {% if latest %}<ul class="rows">{% for m in latest %}{% include "dashboard/_message.html" with short=1 %}{% endfor %}</ul>
+    {% else %}<p class="none">When someone writes from your contact page, their message shows up here.</p>{% endif %}
+  </section>
+  <section>
+    <div class="pair__head"><h2>Your website</h2></div>
+    <ul class="rows">
+      {% for slug, label, n in areas %}<li class="row"><a class="row__main" href="{% url 'dash:content' slug %}"><strong>{{ label }}</strong></a><span class="row__when">{{ n }}</span></li>{% endfor %}
+      <li class="row"><a class="row__main" href="{% url 'dash:settings' %}"><strong>Site settings</strong></a></li>
+      <li class="row row--plain"><form method="post" action="{% url 'dash:toggle_available' %}">{% csrf_token %}<button class="switch" aria-pressed="{% if site.available %}true{% else %}false{% endif %}"><strong>Available for projects</strong><i></i></button></form></li>
+    </ul>
   </section>
 </div>
 {% endblock %}
+{% block scene %}<script>if (innerWidth >= 1080) (function (d) { d.from = .5; d.span = .5; })(document.querySelector('.over__pit').dataset); // on a PC the words are on the left and the keys on the right</script>
+<script src="{% static 'js/stage.js' %}?v=49" defer></script>{% endblock %}

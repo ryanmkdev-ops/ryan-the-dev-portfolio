@@ -1,20 +1,39 @@
 {% extends "dashboard/base.html" %}
+{% load static %}
 {% block title %}Log in{% endblock %}
+{% block theme_color %}#2456f5{% endblock %}
+{% block boot %}<script>
+  /* the website's loading screen, once per visit; site.js opens it and it never stays past 3.5 s */
+  (function () {
+    var d = document.documentElement;
+    try { if (sessionStorage.getItem('rtd-seen')) return; sessionStorage.setItem('rtd-seen', '1'); } catch (e) { return; }
+    d.classList.add('is-loading');
+    window.rtdOpen = function () {
+      if (!d.classList.contains('is-loading')) return;
+      d.classList.add('is-opening'); d.classList.remove('is-loading'); document.dispatchEvent(new Event('rtd:open'));
+      setTimeout(function () { d.classList.remove('is-opening'); }, 1000);
+    };
+    setTimeout(window.rtdOpen, Math.max(0, 3500 - performance.now()));
+  })();
+</script>{% endblock %}
 {% block body %}
-<main class="login">
-  <div class="login__card">
-    <div class="login__tile">R</div>
+<div class="load" aria-hidden="true"><svg viewBox="0 0 66 120"><path d="M56 10L10 60L56 110"/></svg><i></i><svg viewBox="0 0 66 120"><path d="M10 10L56 60L10 110"/></svg></div>
+<header class="top">
+  <a href="{% url 'home' %}" class="brand" aria-label="Ryan the dev, back to the website">{% include "partials/mark.html" with id="t" %}<span>Ryan the dev</span></a>
+</header>
+<main class="enter" id="main">
+  <div class="enter__pit" data-pile="esc,open,mark,slash,close,enter" data-size="62" data-from="0" data-span="1"></div>
+  <div class="wrap enter__in">
     <h1>Welcome back, Ryan.</h1>
-    <p class="muted">Log in to manage your website.</p>
-    <form method="post" class="dform">
+    <form method="post" class="form enter__form">
       {% csrf_token %}
-      {% if form.non_field_errors %}<p class="err-box">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</p>{% endif %}
-      <label class="dfield"><span>Username</span><input name="username" autocomplete="username" required autofocus value="{{ form.username.value|default:'' }}"></label>
-      <label class="dfield"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+      {% if form.non_field_errors %}<p class="alert" role="alert">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</p>{% endif %}
+      <label class="field"><span class="field__label">Username</span><input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus value="{{ form.username.value|default:'' }}"></label>
+      <label class="field"><span class="field__label">Password</span><input name="password" type="password" autocomplete="current-password" required></label>
       <input type="hidden" name="next" value="{{ next }}">
-      <button class="dbtn dbtn--primary dbtn--wide">Log in</button>
+      <button class="btn">Log in</button>
     </form>
-    <a href="/" class="login__back">← Back to the website</a>
   </div>
 </main>
 {% endblock %}
+{% block scene %}<script src="{% static 'js/stage.js' %}?v=49" defer></script>{% endblock %}

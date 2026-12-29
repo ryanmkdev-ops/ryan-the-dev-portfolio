@@ -1,63 +1,67 @@
-{% load static %}<!doctype html>
+{% load static rtd %}<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>{% block title %}Dashboard{% endblock %} · Ryan The Dev</title>
+<meta name="theme-color" content="{% block theme_color %}#060d24{% endblock %}">
+<title>{% block title %}Dashboard{% endblock %} | Ryan the dev</title>
 <link rel="icon" href="{% static 'img/logo.svg' %}" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="{% static 'fonts/unbounded-var.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{% static 'fonts/figtree-var.woff2' %}" as="font" type="font/woff2" crossorigin>
 <script>
-  (function () { var t = null; try { t = localStorage.getItem('theme'); } catch (e) {}
-    if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', t); })();
+  (function () {
+    var d = document.documentElement, t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    d.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    d.classList.add('js');
+  })();
 </script>
-<link rel="stylesheet" href="{% static 'css/dash.css' %}?v=1">
+{% block boot %}{% endblock %}
+<link rel="stylesheet" href="{% static 'css/site.css' %}?v=49">
+<link rel="stylesheet" href="{% static 'css/dash.css' %}?v=2">
 </head>
-<body class="dash">
+<body class="dash dash--{{ section|default:'login' }}{% if form and section %} is-form{% endif %}">
 {% block body %}
-<div class="shell">
-  <aside class="side" id="side">
-    <a href="{% url 'dash:home' %}" class="side__brand"><span class="tile">R</span><span>Dashboard</span></a>
-    <nav class="side__nav">
-      <p class="side__label">Overview</p>
-      <a href="{% url 'dash:home' %}" {% if section == 'home' %}aria-current="page"{% endif %}>
-        <svg viewBox="0 0 24 24"><path d="M3 12 12 4l9 8M5 10v10h14V10"/></svg>Home</a>
-      <a href="{% url 'dash:inbox' %}" {% if section == 'inbox' %}aria-current="page"{% endif %}>
-        <svg viewBox="0 0 24 24"><path d="M3 13h5l2 3h4l2-3h5M5 5h14l2 8v6H3v-6z"/></svg>Inbox{% if nav_unread %}<b class="count">{{ nav_unread }}</b>{% endif %}</a>
-      <a href="{% url 'dash:testimonials' %}" {% if section == 'testimonials' %}aria-current="page"{% endif %}>
-        <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Testimonials{% if nav_pending %}<b class="count">{{ nav_pending }}</b>{% endif %}</a>
-      <p class="side__label">Website content</p>
-      {% for slug, label in content_sections %}
-      <a href="{% url 'dash:content' slug %}" {% if section == slug %}aria-current="page"{% endif %}>
-        <span class="dot"></span>{{ label }}</a>
-      {% endfor %}
-      <a href="{% url 'dash:settings' %}" {% if section == 'settings' %}aria-current="page"{% endif %}>
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Site settings</a>
-    </nav>
-    <div class="side__foot">
-      <a href="/" target="_blank" rel="noopener" class="side__site">View website ↗</a>
-      <button type="button" class="theme-btn" aria-label="Switch theme">
-        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/></svg>
-        <svg class="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-      </button>
-      <form method="post" action="{% url 'dash:logout' %}">{% csrf_token %}<button class="side__logout">Log out</button></form>
-    </div>
-  </aside>
-  <div class="main">
-    <header class="top">
-      <button class="menu-btn" type="button" aria-label="Menu" aria-controls="side" aria-expanded="false"><span></span><span></span></button>
-      <h1>{% block heading %}{% endblock %}</h1>
-      <div class="top__actions">{% block actions %}{% endblock %}</div>
-    </header>
-    {% if messages %}<div class="toasts">{% for m in messages %}<p class="toast" role="status">{{ m }}</p>{% endfor %}</div>{% endif %}
-    <div class="content">{% block content %}{% endblock %}</div>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <a href="{% url 'dash:home' %}" class="brand" aria-label="Ryan the dev, dashboard overview">{% include "partials/mark.html" with id="t" %}<span>Ryan the dev</span></a>
+  <nav class="pillnav" aria-label="Menu">
+    <a href="{% url 'dash:home' %}" {% if section == 'home' %}aria-current="page"{% endif %}>Overview</a>
+    <a href="{% url 'dash:inbox' %}" {% if section == 'inbox' %}aria-current="page"{% endif %}>Inbox{% if nav_unread %}<b class="count">{{ nav_unread }}<span class="sr"> new</span></b>{% endif %}</a>
+    <a href="{% url 'dash:testimonials' %}" {% if section == 'testimonials' %}aria-current="page"{% endif %}>Testimonials{% if nav_pending %}<b class="count">{{ nav_pending }}<span class="sr"> to review</span></b>{% endif %}</a>
+    <a href="{% url 'dash:content' 'projects' %}" {% if in_website %}aria-current="page"{% endif %}>Website</a>
+  </nav>
+  <div class="tools">
+    <a class="tool" href="/" target="_blank" rel="noopener" title="View the website" aria-label="View the website, in a new tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg></a>
+    <button class="theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+    <form method="post" action="{% url 'dash:logout' %}">{% csrf_token %}<button class="tool" title="Log out" aria-label="Log out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15.5 8l4 4-4 4M19 12H9.5"/></svg></button></form>
   </div>
-</div>
-<div class="scrim"></div>
+</header>
+
+{% if messages %}<div class="toasts" role="status">{% for m in messages %}<p class="toast glass"><span class="cap cap--in" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.5 4.5 8.5-9.5"/></svg></span>{{ m }}</p>{% endfor %}</div>{% endif %}
+
+<main id="main">{% block content %}{% endblock %}</main>
+
+<nav class="dock" aria-label="Quick menu">
+  <a href="{% url 'dash:home' %}" {% if section == 'home' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-10"/></svg>Overview</a>
+  <a href="{% url 'dash:inbox' %}" {% if section == 'inbox' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h5l2 3h4l2-3h5M5.5 5h13L21 13v5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18v-5z"/></svg>Inbox{% if nav_unread %}<b class="count">{{ nav_unread }}<span class="sr"> new</span></b>{% endif %}</a>
+  <a href="{% url 'dash:testimonials' %}" {% if section == 'testimonials' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12A2.5 2.5 0 0 1 20.5 7v7a2.5 2.5 0 0 1-2.5 2.5h-7L6.5 20v-3.5H6A2.5 2.5 0 0 1 3.5 14V7A2.5 2.5 0 0 1 6 4.5z"/></svg>Testimonials{% if nav_pending %}<b class="count">{{ nav_pending }}<span class="sr"> to review</span></b>{% endif %}</a>
+  <a href="{% url 'dash:content' 'projects' %}" {% if in_website %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9.5h18"/></svg>Website</a>
+</nav>
+
+<dialog class="sure glass" aria-labelledby="sure-title" aria-describedby="sure-text">
+  <span class="cap cap--in cap--ask" aria-hidden="true"><i>?</i></span>
+  <h2 id="sure-title">Are you sure?</h2>
+  <p id="sure-text">You can’t undo this.</p>
+  <form method="dialog" class="sure__act"><button class="btn btn--hot" value="yes">Delete</button><button class="tlink" value="no" autofocus>Keep it</button></form>
+</dialog>
 {% endblock %}
-<script src="{% static 'js/dash.js' %}?v=1" defer></script>
+{% block scene %}{% endblock %}
+<script src="{% static 'js/site.js' %}?v=49" defer></script>
+<script src="{% static 'js/dash.js' %}?v=2" defer></script>
 </body>
 </html>

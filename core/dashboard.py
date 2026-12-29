@@ -1,4 +1,4 @@
-"""Ryan The Dev — private dashboard (replaces the default Django admin for daily use)."""
+"""Ryan the dev: private dashboard (replaces the default Django admin for daily use)."""
 from datetime import timedelta
 from functools import wraps
 
@@ -50,15 +50,15 @@ CONTENT = {
                   "slug", "client_en", "client_fr", "year", "role_en", "role_fr", "problem_en", "problem_fr",
                   "flow_en", "flow_fr", "results_en", "results_fr", "screenshot_long", "testimonial"],
                  ["title", "kind_en", "status", "featured"],
-                 "Projects on the Home and Work pages, each with its own case-study page. Features are edited under Project features."),
+                 "Projects on the Home and Work pages. Each one has its own case-study page."),
     "project-features": (ProjectFeature, "Project features", "feature",
                  ["project", "title_en", "title_fr", "text_en", "text_fr", "image", "order"],
-                 ["project", "title_en"],
+                 ["title_en", "project"],
                  "The “What I built” blocks on each case study: a title, two sentences and a screenshot."),
     "services": (Service, "Services", "service",
                  ["icon", "title_en", "title_fr", "text_en", "text_fr", "order"],
-                 ["title_en", "icon"],
-                 "Icon: web, app, mobile, pay, ticket or more."),
+                 ["title_en"],
+                 "What you offer, on the Home, Services and Get a quote pages."),
     "faq": (FAQ, "FAQ", "question",
             ["question_en", "question_fr", "answer_en", "answer_fr", "order"],
             ["question_en"],
@@ -67,6 +67,23 @@ CONTENT = {
                ["name", "group", "order"],
                ["name", "group"],
                "Tools listed on the About page."),
+}
+
+# long forms are split into parts: slug -> [(title, fields)]. A field that is in no part still shows, under "More".
+GROUPS = {
+    "projects": [
+        ("The project", ["title", "kind_en", "kind_fr", "summary_en", "summary_fr", "country", "tags", "url"]),
+        ("Pictures", ["image", "screenshot_long"]),
+        ("On your website", ["status", "order", "slug", "featured"]),
+        ("Case study", ["client_en", "client_fr", "role_en", "role_fr", "year", "testimonial", "problem_en", "problem_fr",
+                        "flow_en", "flow_fr", "results_en", "results_fr"]),
+    ],
+    "settings": [
+        ("Availability", ["available"]),
+        ("Top of the home page", ["hero_title_en", "hero_title_fr", "hero_sub_en", "hero_sub_fr", "portrait"]),
+        ("About page", ["about_en", "about_fr"]),
+        ("Contact and socials", ["email", "whatsapp", "github", "instagram", "tiktok", "linkedin"]),
+    ],
 }
 
 SETTINGS_FIELDS = [
@@ -86,7 +103,47 @@ def _nav_counts():
 def _render(request, template, ctx):
     ctx.update(_nav_counts())
     ctx["content_sections"] = [(slug, c[1]) for slug, c in CONTENT.items()]
+    ctx["in_website"] = ctx["section"] in CONTENT or ctx["section"] == "settings"
     return render(request, f"dashboard/{template}", ctx)
+
+
+def _parts(form, slug):
+    """The form's fields as [(title, fields)], in the order of GROUPS."""
+    parts, left = [], [f.name for f in form]
+    for title, names in GROUPS.get(slug, []):
+        parts.append((title, [form[n] for n in names if n in left]))
+        left = [n for n in left if n not in names]
+    if left:
+        parts.append(("More" if parts else "", [form[n] for n in left]))
+    return parts
+
+
+def _cell(obj, name):
+    """One value for a list, in words: "Coming soon", not "soon"; "Featured", not "True"."""
+    value = getattr(obj, name)
+    if isinstance(value, bool):
+        return obj._meta.get_field(name).verbose_name.capitalize() if value else ""
+    display = getattr(obj, f"get_{name}_display", None)
+    return display() if display else value
+
+
+def _scale(peak):
+    """Round numbers for the side of the chart: (top, [marks]), four steps at most."""
+    size = 1
+    while True:
+        for step in (size, 2 * size, 5 * size):
+            if peak <= step * 4:
+                count = max(2, -(-peak // step)) if step > 1 else 4
+                return step * count, [step * i for i in range(count + 1)]
+        size *= 10
+
+
+def _waiting(unread, pending):
+    """The first line of the overview."""
+    parts = [f"{n} {word}{'' if n == 1 else 's'}" for n, word in ((unread, "message"), (pending, "testimonial")) if n]
+    if not parts:
+        return "Nobody is waiting for you."
+    return f"{' and '.join(parts)} {'is' if unread + pending == 1 else 'are'} waiting for you."
 
 
 # ---------- auth ----------
@@ -148,23 +205,31 @@ def home(request):
         d = start + timedelta(days=i)
         v = rows.get(d)
         days.append({"date": d, "visitors": v.visitors if v else 0, "views": v.page_views if v else 0})
-    peak = max([d["visitors"] for d in days] + [1])
-    for d in days:
-        d["h"] = round(d["visitors"] / peak * 100)
+    top, marks = _scale(max(d["visitors"] for d in days))
+    for i, d in enumerate(days):
+        d["h"] = round(d["visitors"] / top * 100, 2)
+        d["before"] = d["visitors"] - days[i - 1]["visitors"] if i else None
+        d["named"] = (29 - i) % 7 == 0  # one date a week under the chart, counted back from today
     week = sum(d["visitors"] for d in days[-7:])
     prev_week = sum(d["visitors"] for d in days[-14:-7])
     totals = DailyVisit.objects.aggregate(v=Sum("visitors"), p=Sum("page_views"))
+    counts = _nav_counts()
+    waiting = counts["nav_unread"] + counts["nav_pending"]
     return _render(request, "home.html", {
         "section": "home",
+        "headline": _waiting(counts["nav_unread"], counts["nav_pending"]),
+        # one orange key for each person waiting, teal when it is all done
+        "keys": ",".join(["ask"] * min(waiting, 6) + ["mark", "enter"] if waiting else ["enter", "open", "slash", "close", "enter"]),
         "days": days,
+        "marks": [(m, round(m / top * 100, 2)) for m in marks],
         "week": week,
         "trend": week - prev_week,
+        "trend_abs": abs(week - prev_week),
         "month": sum(d["visitors"] for d in days),
         "total_visitors": totals["v"] or 0,
         "total_views": totals["p"] or 0,
         "latest": Message.objects.all()[:5],
-        "site": SiteSettings.load(),
-        "project_count": Project.objects.count(),
+        "areas": [(slug, c[1], c[0].objects.count()) for slug, c in CONTENT.items()],
     })
 
 
@@ -174,7 +239,7 @@ def toggle_available(request):
     s = SiteSettings.load()
     s.available = not s.available
     s.save()
-    messages.success(request, "Badge is now " + ("ON — you show as available." if s.available else "OFF."))
+    messages.success(request, "Marked as available for projects." if s.available else "Marked as not available.")
     return redirect(request.POST.get("next") or "dash:home")
 
 
@@ -273,7 +338,7 @@ def testimonial_delete(request, pk):
 @require_POST
 def invite_delete(request, pk):
     get_object_or_404(TestimonialInvite, pk=pk).delete()
-    messages.success(request, "Link cancelled — it no longer works.")
+    messages.success(request, "Link cancelled. It no longer works.")
     return redirect("dash:testimonials")
 
 
@@ -288,11 +353,10 @@ def _content(slug):
 @staff_required
 def content_list(request, slug):
     model, label, singular, fields, columns, help_text = _content(slug)
-    rows = [(obj, [getattr(obj, c) for c in columns]) for obj in model.objects.all()]
-    headers = [model._meta.get_field(c).verbose_name for c in columns]
+    rows = [(obj, getattr(obj, columns[0]), [v for v in (_cell(obj, c) for c in columns[1:]) if v]) for obj in model.objects.all()]
     return _render(request, "content_list.html", {
         "section": slug, "slug": slug, "label": label, "singular": singular,
-        "rows": rows, "headers": headers, "help": help_text,
+        "rows": rows, "help": help_text,
     })
 
 
@@ -307,8 +371,8 @@ def content_edit(request, slug, pk=None):
         messages.success(request, f"{singular.capitalize()} saved.")
         return redirect("dash:content", slug=slug)
     return _render(request, "form.html", {
-        "section": slug, "slug": slug, "label": label, "form": form, "obj": obj,
-        "title": f"Edit {singular}" if obj else f"New {singular}", "help": help_text,
+        "section": slug, "slug": slug, "label": label, "form": form, "obj": obj, "parts": _parts(form, slug),
+        "title": f"Edit {singular}" if obj else f"New {singular}", "name": getattr(obj, columns[0]) if obj else f"New {singular}",
         "back": reverse("dash:content", args=[slug]),
     })
 
@@ -333,12 +397,6 @@ def settings_view(request):
         messages.success(request, "Site settings saved.")
         return redirect("dash:settings")
     return _render(request, "form.html", {
-        "section": "settings", "form": form, "title": "Site settings",
+        "section": "settings", "form": form, "parts": _parts(form, "settings"), "title": "Site settings", "name": "Site settings",
         "help": "Your headline, photo, About text, contact details and social links.",
-        "groups": [
-            ("Availability", ["available"]),
-            ("Hero", ["hero_title_en", "hero_title_fr", "hero_sub_en", "hero_sub_fr", "portrait"]),
-            ("About page", ["about_en", "about_fr"]),
-            ("Contact & socials", ["email", "whatsapp", "github", "instagram", "tiktok", "linkedin"]),
-        ],
     })

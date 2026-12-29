@@ -1,28 +1,23 @@
 {% extends "dashboard/base.html" %}
 {% block title %}{{ label }}{% endblock %}
-{% block heading %}{{ label }}{% endblock %}
-{% block actions %}<a href="{% url 'dash:content_new' slug %}" class="dbtn dbtn--primary">+ New {{ singular }}</a>{% endblock %}
 {% block content %}
-<p class="help">{{ help }}</p>
-<section class="card rise">
+<section class="wrap head">
+  {% include "dashboard/_areas.html" %}
+  <div class="head__row"><h1 class="h1">{{ label }}</h1><a href="{% url 'dash:content_new' slug %}" class="btn">Add a {{ singular }}</a></div>
+  <p class="lead">{{ help }}</p>
+</section>
+<section class="wrap" aria-label="{{ label }}">
   {% if rows %}
-  <table class="table">
-    <thead><tr>{% for h in headers %}<th>{{ h|capfirst }}</th>{% endfor %}<th class="right">Order</th><th></th></tr></thead>
-    <tbody>
-      {% for obj, cells in rows %}
-      <tr>
-        {% for c in cells %}
-          <td{% if forloop.first %} class="strong"{% endif %}>{% if c is True %}<span class="badge badge--done">Yes</span>{% elif c is False %}<span class="muted">—</span>{% else %}{{ c|truncatechars:70 }}{% endif %}</td>
-        {% endfor %}
-        <td class="right muted">{{ obj.order }}</td>
-        <td class="right nowrap">
-          <a href="{% url 'dash:content_edit' slug obj.pk %}" class="dbtn dbtn--sm dbtn--ghost">Edit</a>
-          <form method="post" action="{% url 'dash:content_delete' slug obj.pk %}" data-confirm="Delete “{{ obj }}”?" class="inline">{% csrf_token %}<button class="dbtn dbtn--sm dbtn--ghost">Delete</button></form>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% else %}<p class="empty">Nothing yet. <a href="{% url 'dash:content_new' slug %}" class="link">Add the first {{ singular }} →</a></p>{% endif %}
+  <ul class="rows">
+    {% for obj, name, cells in rows %}
+    <li class="row row--item">
+      {% if slug == 'services' %}<span class="row__icon">{% include "partials/service_icon.html" with icon=obj.icon %}</span>{% elif slug == 'projects' or slug == 'project-features' %}<span class="row__pic">{% if obj.image %}<img src="{{ obj.image.url }}" alt="" loading="lazy">{% else %}{% include "partials/mark.html" with id=obj.pk|stringformat:"s" %}{% endif %}</span>{% endif %}
+      <a class="row__main" href="{% url 'dash:content_edit' slug obj.pk %}"><strong>{{ name }}</strong>{% if cells %}<span class="row__what">{% for c in cells %}{{ c }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}</a>
+      <form method="post" action="{% url 'dash:content_delete' slug obj.pk %}" data-confirm="Delete “{{ name|truncatechars:60 }}”?" data-yes="Delete it">{% csrf_token %}<button class="tlink">Delete<span class="sr"> {{ name }}</span></button></form>
+      <span class="cap cap--in" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 6v8H6M10 10l-4 4 4 4"/></svg></span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="none">Nothing here yet. Add the first {{ singular }} and it shows on your website.</p>{% endif %}
 </section>
 {% endblock %}

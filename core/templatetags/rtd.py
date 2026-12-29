@@ -54,7 +54,16 @@ def lang_suffix(name):
     return name[-2:].upper() if name.endswith(("_en", "_fr")) else ""
 
 
+# field names that need better words, or their own capitals
+LABELS = {
+    "Url": "Link to the live site", "Kind": "Type", "Slug": "Page address", "Country": "Country code", "Screenshot long": "Tall screenshot",
+    "Hero title": "Headline", "Hero sub": "Line under the headline", "About": "About text", "Order": "Position", "Portrait": "Your photo",
+    "Whatsapp": "WhatsApp", "Github": "GitHub", "Tiktok": "TikTok", "Linkedin": "LinkedIn",
+}
+
+
 @register.filter
 def clean_label(label):
     import re
-    return re.sub(r"\s*(\((EN|FR)\)|\b(en|fr))$", "", str(label)).strip().capitalize()
+    name = re.sub(r"\s*(\((EN|FR)\)|\b(en|fr))$", "", str(label)).strip().capitalize()
+    return LABELS.get(name, name)

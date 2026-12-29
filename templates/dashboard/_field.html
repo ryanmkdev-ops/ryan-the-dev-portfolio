@@ -1,19 +1,19 @@
 {% load rtd %}{% with w=f|widget_kind lang=f.name|lang_suffix %}
-<div class="dfield{% if f.errors %} has-err{% endif %}{% if w == 'textarea' %} full{% endif %}{% if w == 'checkbox' %} dfield--check full{% endif %}{% if w == 'file' %} full{% endif %}">
+<div class="field{% if f.errors %} field--error{% endif %}{% if lang %} field--{{ lang|lower }}{% elif w == 'checkbox' or w == 'textarea' or f.name == 'title' %} field--wide{% endif %}">
   {% if w == 'checkbox' %}
-    <label class="check">{{ f }}<i></i><span>{{ f.label }}</span></label>
+    <label class="switch">{{ f }}<strong>{{ f.label }}</strong><i></i></label>
   {% elif w == 'file' %}
-    <span class="dfield__label">{{ f.label }}</span>
+    <span class="field__label">{{ f.label|clean_label }}</span>
     <div class="upload">
-      {% if f.value and f.value.url %}<img src="{{ f.value.url }}" alt="" class="upload__preview">{% else %}<img alt="" class="upload__preview" hidden>{% endif %}
-      <label class="dbtn dbtn--ghost dbtn--sm">Choose image<input type="file" name="{{ f.html_name }}" accept="image/*" hidden data-preview></label>
-      {% if f.value and f.value.url %}<label class="check check--sm"><input type="checkbox" name="{{ f.html_name }}-clear"><i></i><span>Remove image</span></label>{% endif %}
+      <img alt="" class="upload__pic"{% if f.value and f.value.url %} src="{{ f.value.url }}"{% else %} hidden{% endif %}>
+      <label class="btn btn--ice btn--small">Choose a picture<input type="file" class="sr" name="{{ f.html_name }}" accept="image/*" data-preview></label>
+      {% if f.value and f.value.url and not f.field.required %}<label class="switch switch--small"><input type="checkbox" name="{{ f.html_name }}-clear"><strong>Remove it</strong><i></i></label>{% endif %}
     </div>
   {% else %}
-    <label class="dfield__label" for="{{ f.id_for_label }}">{{ f.label|clean_label }}{% if lang %} <em>{{ lang }}</em>{% endif %}</label>
+    <label class="field__label" for="{{ f.id_for_label }}">{{ f.label|clean_label }}{% if lang %} <em>in {% if lang == 'FR' %}French{% else %}English{% endif %}{% if not f.field.required %}, optional{% endif %}</em>{% elif not f.field.required %} <em>optional</em>{% endif %}</label>
     {{ f }}
   {% endif %}
-  {% if f.help_text %}<small>{{ f.help_text }}</small>{% endif %}
-  {% for e in f.errors %}<small class="err">{{ e }}</small>{% endfor %}
+  {% if f.help_text %}<small id="{{ f.auto_id }}_helptext">{{ f.help_text }}</small>{% endif %}
+  {% for e in f.errors %}<span class="field__err">{{ e }}</span>{% endfor %}
 </div>
 {% endwith %}

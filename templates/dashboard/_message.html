@@ -1,0 +1,5 @@
+<li class="row row--msg">
+  <a class="row__main" href="{% url 'dash:message' m.pk %}"><strong>{{ m.name }}</strong><span class="row__what">{% if m.kind == 'call' %}Call: {{ m.preferred_time|default:m.subject }}{% else %}{{ m.subject|default:m.body|truncatechars:90 }}{% endif %}</span></a>
+  <time class="row__when" datetime="{{ m.created|date:'c' }}">{% if short %}{{ m.created|date:"j M" }}{% else %}{{ m.created|date:"j M, H:i" }}{% endif %}</time>
+  <span class="cap cap--in{% if not m.handled %} cap--ask{% endif %}">{% if m.handled %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.5 4.5 8.5-9.5"/></svg><span class="sr">Done</span>{% else %}<i aria-hidden="true">?</i><span class="sr">New</span>{% endif %}</span>
+</li>

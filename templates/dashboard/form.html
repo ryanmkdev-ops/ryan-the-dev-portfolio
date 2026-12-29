@@ -1,23 +1,19 @@
 {% extends "dashboard/base.html" %}
 {% block title %}{{ title }}{% endblock %}
-{% block heading %}{% if back %}<a href="{{ back }}" class="crumb">{{ label }}</a> / {% endif %}{{ title }}{% endblock %}
 {% block content %}
-<p class="help">{{ help }}</p>
-<form method="post" enctype="multipart/form-data" class="card dform rise" novalidate>
+<section class="wrap head">
+  {% if back %}<a class="tlink tlink--back" href="{{ back }}">{{ label }}</a>{% else %}{% include "dashboard/_areas.html" %}{% endif %}
+  <h1 class="h1">{{ name }}</h1>
+  {% if help %}<p class="lead">{{ help }}</p>{% endif %}
+</section>
+<form method="post" enctype="multipart/form-data" class="wrap edit" novalidate>
   {% csrf_token %}
-  {% if form.non_field_errors %}<p class="err-box">{{ form.non_field_errors|join:" " }}</p>{% endif %}
-  {% if groups %}
-    {% for gtitle, names in groups %}
-      <fieldset class="fgroup"><legend>{{ gtitle }}</legend>
-        <div class="fgrid">{% for f in form %}{% if f.name in names %}{% include "dashboard/_field.html" %}{% endif %}{% endfor %}</div>
-      </fieldset>
-    {% endfor %}
-  {% else %}
-    <div class="fgrid">{% for f in form %}{% include "dashboard/_field.html" %}{% endfor %}</div>
-  {% endif %}
-  <div class="form-actions">
-    <button class="dbtn dbtn--primary">Save</button>
-    {% if back %}<a href="{{ back }}" class="dbtn dbtn--ghost">Cancel</a>{% endif %}
-  </div>
+  {% if form.errors %}<p class="alert" role="alert">{% if form.non_field_errors %}{{ form.non_field_errors|join:" " }}{% else %}Not saved yet. Fix the fields marked below, then save again.{% endif %}</p>{% endif %}
+  {% for title, fields in parts %}
+  <fieldset class="part{% if not title %} part--one{% endif %}">{% if title %}<legend>{{ title }}</legend>{% endif %}
+    <div class="part__grid">{% for f in fields %}{% include "dashboard/_field.html" %}{% endfor %}</div>
+  </fieldset>
+  {% endfor %}
+  <div class="savebar"><a href="{% if back %}{{ back }}{% else %}{% url 'dash:home' %}{% endif %}">Cancel</a><button>Save</button></div>
 </form>
 {% endblock %}

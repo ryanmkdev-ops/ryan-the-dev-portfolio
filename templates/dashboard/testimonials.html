@@ -1,46 +1,43 @@
 {% extends "dashboard/base.html" %}
 {% block title %}Testimonials{% endblock %}
-{% block heading %}Testimonials{% endblock %}
 {% block content %}
-<section class="card rise">
-  <header class="card__head"><h2>Ask a client</h2><span class="muted">Each link works once. Nothing shows on your site until you approve it.</span></header>
-  <form method="post" class="inline-form">
+<section class="wrap head">
+  <h1 class="h1">Testimonials</h1>
+  <p class="lead">Send a client a private link. It works once, and nothing shows on your site until you approve it.</p>
+</section>
+<section class="wrap ask">
+  <form method="post" class="ask__form">
     {% csrf_token %}
-    <label class="dfield grow"><span>{{ form.client_label.label }}</span><input name="client_label" placeholder="e.g. Church Likasi" required value="{{ form.client_label.value|default:'' }}"></label>
-    <button class="dbtn dbtn--primary">Create link</button>
+    <label class="field{% if form.client_label.errors %} field--error{% endif %}"><span class="field__label">{{ form.client_label.label }}</span><input name="client_label" placeholder="Church Likasi" required maxlength="100" value="{{ form.client_label.value|default:'' }}">{% for e in form.client_label.errors %}<span class="field__err">{{ e }}</span>{% endfor %}</label>
+    <button class="btn">Create a link</button>
   </form>
   {% if new_link %}
-  <div class="newlink pop">
-    <input readonly value="{{ new_link }}" id="newlink">
-    <button type="button" class="dbtn dbtn--primary" data-copy="#newlink">Copy link</button>
-    <a class="dbtn dbtn--wa" target="_blank" rel="noopener" href="https://wa.me/?text={{ new_link|urlencode }}">Send on WhatsApp</a>
+  <div class="ask__link">
+    <label class="bubble"><span class="sr">The new link</span><input readonly value="{{ new_link }}" id="newlink"></label>
+    <div class="ask__act"><button type="button" class="btn btn--small" data-copy="{{ new_link }}">Copy the link</button><a class="btn btn--ice btn--small" target="_blank" rel="noopener" href="https://wa.me/?text={{ new_link|urlencode }}">Send on WhatsApp</a></div>
   </div>
   {% endif %}
 </section>
 
-<section class="card rise">
-  <header class="card__head"><h2>Waiting for your approval</h2></header>
-  {% for t in pending %}{% include "dashboard/_testimonial.html" %}{% empty %}<p class="empty">Nothing to review.</p>{% endfor %}
+<section class="wrap block">
+  <h2>To review</h2>
+  {% if pending %}<ul class="rows">{% for t in pending %}{% include "dashboard/_testimonial.html" %}{% endfor %}</ul>{% else %}<p class="none">Nothing to review.</p>{% endif %}
 </section>
-
-<section class="card rise">
-  <header class="card__head"><h2>On your website</h2></header>
-  {% for t in approved %}{% include "dashboard/_testimonial.html" %}{% empty %}<p class="empty">No approved testimonials yet.</p>{% endfor %}
+<section class="wrap block">
+  <h2>On your website</h2>
+  {% if approved %}<ul class="rows">{% for t in approved %}{% include "dashboard/_testimonial.html" %}{% endfor %}</ul>{% else %}<p class="none">The testimonials you approve show on your home page.</p>{% endif %}
 </section>
-
 {% if invites %}
-<section class="card rise">
-  <header class="card__head"><h2>Links you sent</h2></header>
-  <ul class="list">
+<section class="wrap block">
+  <h2>Links you sent</h2>
+  <ul class="rows">
     {% for i, url in invites %}
-    <li class="list__row list__row--static">
-      <span class="badge {% if i.used %}badge--done{% else %}badge--call{% endif %}">{% if i.used %}Used{% else %}Waiting{% endif %}</span>
-      <strong>{{ i.client_label }}</strong>
-      <span class="muted ellipsis">{{ url }}</span>
-      <span class="row-actions">
-        {% if not i.used %}<button type="button" class="dbtn dbtn--sm dbtn--ghost" data-copy-text="{{ url }}">Copy</button>{% endif %}
-        <form method="post" action="{% url 'dash:invite_delete' i.pk %}" data-confirm="Cancel this link?">{% csrf_token %}<button class="dbtn dbtn--sm dbtn--ghost">Remove</button></form>
-      </span>
+    <li class="row row--link">
+      <p class="row__main"><strong>{{ i.client_label }}</strong><span class="row__what">{% if i.used %}Used{% else %}Waiting for an answer{% endif %}, created {{ i.created|date:"j M Y" }}</span></p>
+      <div class="row__act">
+        {% if not i.used %}<button type="button" class="btn btn--ice btn--small" data-copy="{{ url }}">Copy<span class="sr"> the link for {{ i.client_label }}</span></button>{% endif %}
+        <form method="post" action="{% url 'dash:invite_delete' i.pk %}" data-confirm="{% if i.used %}Remove this link from the list?{% else %}Cancel this link?{% endif %}" data-text="{% if i.used %}The testimonial stays.{% else %}Your client can no longer use it.{% endif %}" data-yes="{% if i.used %}Remove it{% else %}Cancel it{% endif %}">{% csrf_token %}<button class="tlink">{% if i.used %}Remove{% else %}Cancel{% endif %}<span class="sr"> the link for {{ i.client_label }}</span></button></form>
+      </div>
     </li>
     {% endfor %}
   </ul>

@@ -1,0 +1,4 @@
+<nav class="areas" aria-label="Parts of your website" data-scroll>
+  {% for s, l in content_sections %}<a href="{% url 'dash:content' s %}" {% if section == s %}aria-current="page"{% endif %}>{{ l }}</a>{% endfor %}
+  <a href="{% url 'dash:settings' %}" {% if section == 'settings' %}aria-current="page"{% endif %}>Site settings</a>
+</nav>
